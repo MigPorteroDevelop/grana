@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* Paleta: rojo tomate, crema papel, verde hoja, terracota (solo tras la revelación). */
+@theme {
+  --color-tomato: #e5432f;
+  --color-tomato-dark: #b8301f;
+  --color-cream: #fbf3e4;
+  --color-paper: #fffaf0;
+  --color-leaf: #4f9a3a;
+  --color-terracotta: #c2693d;
+  --color-ink: #3b2a20;
+
+  --font-hand: var(--font-caveat), cursive;
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* iOS: campos de 16 px para que no haga zoom */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
