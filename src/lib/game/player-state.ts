@@ -14,7 +14,7 @@ import { STOP_IDS, type ChallengeDef, type StopStatus } from "./types";
 
 export type LetterChallengeView = {
   id: number;
-  kind: "question" | "riddle" | "memory" | "final";
+  kind: "question" | "riddle" | "memory" | "catch" | "final";
   icon: string;
   status: "locked" | "open" | "solved";
   letter: string | null; // solo si está superada
@@ -64,7 +64,7 @@ export async function buildPlayerState() {
     return {
       ...base,
       stage: "lock" as const,
-      lock: { intro: content.lock.intro, question: content.lock.question },
+      lock: { intro: content.lock.intro, question: content.lock.question, yes: content.lock.yes, no: content.lock.no },
     };
   }
 
@@ -95,6 +95,7 @@ export async function buildPlayerState() {
         slots: all.map((c) => (game.phase0_solved.includes(c.id) ? c.letter : null)),
         challenges,
         memorySymbols: content.memory.symbols,
+        catchGame: content.catch_game,
         destinationButton: content.destination.button,
         anagram: allSolved ? { ready: content.anagram.ready, tiles: all.map((c) => c.letter) } : null,
       },

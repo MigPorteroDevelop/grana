@@ -1,6 +1,6 @@
 import "server-only";
 import { GameError } from "./errors";
-import { matches, normalize } from "./normalize";
+import { matches, MIN_FREE_TEXT_WORDS, normalize, wordCount } from "./normalize";
 import { award } from "./points";
 import { getContent, getGame, getPhase0, nowIso, saveAnswer, updateGame } from "./repo";
 import type { GameRow, Phase0Row } from "./types";
@@ -47,9 +47,10 @@ export async function submitLetterChallenge(id: number, answer: string) {
   if (game.phase0_solved.includes(id)) return { correct: true as const, letter: c.letter, points: 0 };
   if (nextOpenChallenge(all, game.phase0_solved)?.id !== id)
     throw new GameError("not_allowed", `La prueba ${id} todavía no está abierta`);
-  if (c.kind === "memory") throw new GameError("bad_request", "El memory se completa con su acción");
+  if (c.kind === "memory" || c.kind === "catch")
+    throw new GameError("bad_request", "Los minijuegos se completan con su acción");
 
-  const correct = c.accept_any ? answer.trim().length > 0 : matches(answer, c.answers);
+  const correct = c.accept_any ? wordCount(answer) >= MIN_FREE_TEXT_WORDS : matches(answer, c.answers);
   if (!correct) {
     const fails = (game.phase0_fails[String(id)] ?? 0) + 1;
     await updateGame({ phase0_fails: { ...game.phase0_fails, [String(id)]: fails } });
@@ -60,14 +61,16 @@ export async function submitLetterChallenge(id: number, answer: string) {
   return solve(game, c);
 }
 
-export async function completeMemory() {
+/** Minijuegos (memory, atrapa tomatitos): el juego va en el cliente; aquí solo se da por superado. */
+export async function completeMinigame(id: number) {
   const [game, all] = await Promise.all([getGame(), getPhase0()]);
   requireLetters(game);
-  const c = all.find((x) => x.kind === "memory");
-  if (!c) throw new GameError("not_found", "No hay memory");
+  const c = all.find((x) => x.id === id);
+  if (!c || (c.kind !== "memory" && c.kind !== "catch"))
+    throw new GameError("not_found", `La prueba ${id} no es un minijuego`);
   if (game.phase0_solved.includes(c.id)) return { correct: true as const, letter: c.letter, points: 0 };
   if (nextOpenChallenge(all, game.phase0_solved)?.id !== c.id)
-    throw new GameError("not_allowed", "El memory todavía no está abierto");
+    throw new GameError("not_allowed", `La prueba ${id} todavía no está abierta`);
   return solve(game, c);
 }
 
@@ -83,7 +86,7 @@ export async function submitAnagram(letters: string[]) {
     return { correct: false as const, text: content.anagram.fail };
   }
   await updateGame({ anagram_solved: true, revealed_at: nowIso() });
-  return { correct: true as const, text: content.anagram.success };
+  return { correct: true as const, title: content.anagram.success_title, text: content.anagram.success };
 }
 
 // ───────── Adivina el destino ─────────
@@ -112,6 +115,7 @@ export async function guessDestination(answer: string) {
     correct: true as const,
     kind,
     // «Alhambra» → texto de acierto del anagrama; «Granada» → directa a la revelación.
+    title: kind === "alhambra" ? content.anagram.success_title : null,
     text: kind === "alhambra" ? content.anagram.success : null,
   };
 }

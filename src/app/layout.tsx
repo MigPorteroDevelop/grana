@@ -12,14 +12,18 @@ const nunito = Nunito({
   subsets: ["latin"],
 });
 
-// Nada de Granada ni de la Alhambra aquí (título, descripción, OG): sección 2.8.
+// Nada de Granada ni de la Alhambra aquí (sección 2.8). Título neutro hasta la revelación;
+// después lo cambia el cliente a «La ruta de los tomatitos». La vista previa del enlace
+// (Open Graph) se genera una vez, así que siempre es la neutra.
+const NEUTRAL_TITLE = "Un regalo para ti 🎁";
+
 export const metadata: Metadata = {
-  title: "La ruta de los tomatitos",
-  description: "🍅",
+  title: NEUTRAL_TITLE,
+  description: "🎁",
   robots: { index: false, follow: false },
   openGraph: {
-    title: "La ruta de los tomatitos",
-    description: "🍅",
+    title: NEUTRAL_TITLE,
+    description: "🎁",
   },
 };
 

@@ -294,7 +294,7 @@ function Phase0Card({ p }: { p: AdminState["phase0"] }) {
               {c.fails > 0 && <span className="font-normal text-ink/60"> · {c.fails} fallos</span>}
             </p>
             {c.prompt && <p className="text-ink/70">{c.prompt}</p>}
-            {c.kind !== "memory" && <Answers label="Vale" values={c.answers} />}
+            {c.kind !== "memory" && c.kind !== "catch" && <Answers label="Vale" values={c.answers} />}
           </li>
         ))}
       </ol>

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matches, normalize } from "../src/lib/game/normalize";
+import { matches, normalize, wordCount } from "../src/lib/game/normalize";
 import { pickActivationText, pickLink } from "../src/lib/game/links";
 
 test("normalize: mayúsculas, tildes, ñ, espacios y puntuación", () => {
@@ -9,6 +9,12 @@ test("normalize: mayúsculas, tildes, ñ, espacios y puntuación", () => {
   assert.equal(normalize("Pingüino"), "pinguino");
   assert.equal(normalize("  los    tomatitos. "), "los tomatitos");
   assert.equal(normalize("…México…"), "mexico");
+});
+
+test("wordCount", () => {
+  assert.equal(wordCount("   "), 0);
+  assert.equal(wordCount("porque sí"), 2);
+  assert.equal(wordCount("  porque   eres  tú "), 3);
 });
 
 test("matches: ejemplos de CLAUDE.md", () => {

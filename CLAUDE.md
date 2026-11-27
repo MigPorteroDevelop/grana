@@ -128,7 +128,9 @@ Hasta que ella acierte el anagrama (o el destino), **no puede aparecer nada que 
 - Ni granadas (la fruta), ni la Alhambra, ni la palabra «Granada» o «Alhambra» en adornos, pegatinas, iconos flotantes, fondos, ilustraciones o textos.
 - **Adornos permitidos antes de la revelación:** tomatitos, corazones, estrellas, motos, avioncitos de papel, regalos y lazos.
 - A partir de la revelación entra todo lo de Granada (pegatinas «Granada 2027», granadas, Alhambra, plano ilustrado…).
-- **Fuera de la web:** el dominio, el `<title>` de la página (debe ser «La ruta de los tomatitos»), el favicon y la vista previa del enlace (Open Graph) no pueden llevar nada de Granada ni de la Alhambra.
+- **Fuera de la web:** el dominio, el `<title>` de la página, el favicon y la vista previa del enlace (Open Graph) no pueden llevar nada de Granada ni de la Alhambra.
+- **Título de la pestaña:** «Un regalo para ti 🎁» hasta la revelación; «La ruta de los tomatitos» desde la revelación. La vista previa del enlace (Open Graph) siempre con el neutro, «Un regalo para ti 🎁», porque se genera una sola vez.
+- **El nombre «La ruta de los tomatitos»** aparece por primera vez en la revelación, como sello arriba del billete («La ruta de los tomatitos 🍅»). A partir de ahí se usa normal (mapa, epílogo, collage). Antes no sale (en el juego de las letras el título es «¿Adónde nos vamos?»).
 - El cliente de ella no recibe ningún dato de Granada antes de la revelación (ni nombres de paradas, ni imágenes del mapa).
 
 ### 2.8 bis Botón de foto libre
@@ -147,11 +149,11 @@ Ella todavía no sabe nada del viaje. Funciona desde que escanea el QR, sin bloq
 
 ### 3.1 Bloqueo
 
-- Texto: «Tienes un regalo pendiente. Para abrirlo, demuestra que eres tú.»
-- Pregunta: «¿Cómo nos llamamos tú y yo?»
-- Respuestas válidas: *tomatitos*, *los tomatitos*.
-- Si falla: «Mmm… eso no lo diría mi tomatita. Prueba otra vez.»
-- Si acierta: «Hola tomatita… sigamos con el juego 😘» → pasa sola al juego de las letras.
+- Texto: «Tienes un regalo pendiente… pero antes, una pregunta importante 🎁»
+- Pregunta: «¿Estás preparada para tu regalo?»
+- Dos botones: «SÍ» y «NO». El «NO» parece desactivado (gris, apagado) a modo de broma, pero se puede pulsar.
+- Si pulsa «NO»: «Pues es lo que hay»
+- Si pulsa «SÍ»: «Hola tomatita… sigamos con el juego 😘» → pasa sola al juego de las letras.
 
 ### 3.2 Juego de las letras
 
@@ -172,12 +174,13 @@ Ella todavía no sabe nada del viaje. Funciona desde que escanea el QR, sin bloq
 | 2 | R | 🧩 Acertijo | «Me llevas en la cabeza y no soy sombrero; si te vas al suelo, soy yo quien da la cara.» | *casco*, *el casco*, *un casco* | «Sin mí, ni se te ocurra arrancar la moto» |
 | 3 | L | 🃏 Memory | 12 cartas boca abajo (6 parejas). Se supera al emparejar todas. | — | — |
 | 4 | A | ❓ Pregunta sobre vosotros | «¿Cuál es la marca de tubo de escape que quiero ponerle a la moto?» | *Ixil* | «Si no lo sabes me tienes que hacer la del tucán...» |
-| 5 | B | 🧩 Acertijo | «Cuanto más le quitas, más grande se hace.» | *agujero*, *un agujero*, *el agujero*, *hoyo* | «Es lo que tiene una rueda pinchada» |
-| 6 | A | ❓ Pregunta sobre vosotros | «¿Qué sonido sé hacer con la boca?» | *pájaro*, *ascensor* (las dos valen) | «O vuela o te lleva a tu casa» |
+| 5 | B | 🧺 Atrapa tomatitos | «Atrapa 25 tomatitos antes de que se acabe el tiempo 🍅» (minijuego, ver abajo) | — | — |
+| 6 | A | ❓ Pregunta sobre vosotros | «¿Qué sonido sé hacer con la boca?» | *pájaro*, *semáforo* (las dos valen) | «O vuela o te lleva a tu casa» |
 | 7 | M | 🧩 Acertijo | «Tengo agujas y no sé coser, tengo números y no sé contar.» | *reloj*, *un reloj*, *el reloj* | «Me miras cuando llegas tarde» |
-| 8 | H | 💌 Reto final | Escribir en una frase por qué te quiere. | Cualquier texto no vacío: con escribir algo, se lleva la letra | — |
+| 8 | H | 💌 Reto final | Escribir en una frase por qué te quiere. | Cualquier frase de **mínimo 3 palabras** (el botón no se activa antes), para que no pase sin escribirla | — |
 
 - **Memory:** 12 cartas con dorso de tomatito. Al darles la vuelta salen 6 parejas: 🍅 🏍️ ⭐ ❤️ 🌙 🎁.
+- **Atrapa tomatitos (prueba 5):** caen tomatitos 🍅 y alguna zanahoria 🥕. Tiene 25 segundos para atrapar 25 tomatitos tocándolos; cada zanahoria tocada resta 2. Botón «¡Empezar!». Si se acaba el tiempo: «¡Casi! Prueba otra vez 💪» y botón «Otra vez». Sustituye al acertijo del agujero.
 - La respuesta del reto 8 se guarda y se muestra en el panel de Miguel.
 
 ### 3.3 Anagrama
@@ -185,13 +188,13 @@ Ella todavía no sabe nada del viaje. Funciona desde que escanea el QR, sin bloq
 - Al conseguir las 8 letras: «¡Ya tienes todas las letras! Ordénalas y descubre qué nos espera 🧳»
 - Las 8 fichas se sueltan y se mezclan; ella las arrastra a 8 casillas.
 - **Si las coloca todas y el orden no es *ALHAMBRA*:** las fichas tiemblan y **se quedan donde estaban** (no se desordenan), para que pueda seguir moviéndolas. Texto: «Casi… prueba otro orden 🤔»
-- **Si acierta:** las fichas se iluminan una a una, estalla el confeti y sale: «¡LA ALHAMBRA! 😍 Prepárate, que este finde la vas a tener muy cerquita…» → revelación.
+- **Si acierta:** las fichas se iluminan una a una, estalla el confeti y sale en dos partes: arriba, grande, «¡LA ALHAMBRA! 😍» y debajo «Prepárate, que este finde la vas a tener muy cerquita…» → revelación.
 
 ### 3.4 Adivina el destino (en cualquier momento)
 
 - Botón secundario pequeño: «¿Ya lo sabes? Adivina el destino».
 - Respuestas válidas: *Alhambra*, *la Alhambra* o *Granada*.
-  - Si escribe *Alhambra*: sale el texto de acierto del anagrama («¡LA ALHAMBRA! 😍 Prepárate, que este finde la vas a tener muy cerquita…») → revelación.
+  - Si escribe *Alhambra*: sale el texto de acierto del anagrama (arriba «¡LA ALHAMBRA! 😍», debajo «Prepárate, que este finde la vas a tener muy cerquita…») → revelación.
   - Si escribe *Granada*: va directa a la revelación.
   - En ambos casos se le suman los puntos de las letras que le faltaban.
 - Si falla:
@@ -222,7 +225,7 @@ Lista para ir marcando. Las marcas se guardan y se mantienen si vuelve a entrar 
 - Cargador del móvil, porque la aventura sigue allí
 - Mudas… menos el tirachinas del Playboy 😏
 
-Con todo marcado: «¡Lista para la aventura!». Botón «Seguir ➜», que lleva al mapa.
+Con todo marcado: «¡Lista para la aventura!». Botón «Seguir ➜», que lleva al mapa: **desactivado hasta que estén marcadas todas las casillas**.
 
 ### 3.7 Espera hasta el viernes (mapa)
 
@@ -444,12 +447,12 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 
 | Fase | Dónde | Respuestas válidas | Palabra clave |
 |---|---|---|---|
-| 0 | Bloqueo | *tomatitos* / *los tomatitos* | — |
+| 0 | Bloqueo | botón «SÍ» | — |
 | 0 | Prueba 1 | *Japón* | — |
 | 0 | Prueba 2 | *casco* / *el casco* / *un casco* | — |
 | 0 | Prueba 4 | *Ixil* | — |
-| 0 | Prueba 5 | *agujero* / *un agujero* / *el agujero* / *hoyo* | — |
-| 0 | Prueba 6 | *pájaro* / *ascensor* | — |
+| 0 | Prueba 5 | minijuego «Atrapa tomatitos» | — |
+| 0 | Prueba 6 | *pájaro* / *semáforo* | — |
 | 0 | Prueba 7 | *reloj* / *un reloj* / *el reloj* | — |
 | 0 | Prueba 8 | cualquier texto | — |
 | 0 | Anagrama | *ALHAMBRA* | — |
@@ -505,20 +508,19 @@ Sale **solo la primera vez que abre la web cada día** (se guarda en localStorag
 ### 8.4 Pantallas
 
 #### Pantalla 1 · Bloqueo
-1. **Cabecera:** título «La ruta de los tomatitos» en manuscrita roja, subrayado a rotulador. Pegatina ladeada en la esquina: «Reyes 2027 👑».
+1. **Cabecera:** sin título (el nombre «La ruta de los tomatitos» no sale aquí: junto a las motos parecería una ruta en moto). Pegatina ladeada en la esquina: «Reyes 2027 👑».
 2. **Ilustración central:** un regalo grande con lazo rojo y un candado dorado. Los dos tomatitos asoman por detrás, uno a cada lado, con cara de pillos.
-3. **Texto:** «Tienes un regalo pendiente. Para abrirlo, demuestra que eres tú.»
-4. **Pregunta** en una tarjeta de papel con washi tape: «¿Cómo nos llamamos tú y yo?»
-5. **Campo de respuesta** grande, con bordes redondeados y el texto de ayuda «Escribe aquí…».
-6. **Botón** rojo tomate y grande: «Abrir regalo 🎁».
-7. **Adornos:** corazones y estrellitas flotando alrededor del regalo, y dos pegatinas más en las esquinas: **un regalo con lazo y una moto** (nada de granadas).
-- **Si falla:** el candado tiembla, los tomatitos niegan con la cabeza y sale el texto de fallo.
+3. **Texto:** «Tienes un regalo pendiente… pero antes, una pregunta importante 🎁»
+4. **Pregunta** en una tarjeta de papel con washi tape: «¿Estás preparada para tu regalo?»
+5. **Dos botones:** «SÍ» rojo tomate y grande; «NO» gris y apagado, como desactivado (pero pulsable).
+6. **Adornos:** corazones y estrellitas flotando alrededor del regalo, y dos pegatinas más en las esquinas: **un regalo y un lazo**. Nada de motos en esta pantalla (ni pegatinas ni iconos flotantes) y nada de granadas.
+- **Si pulsa «NO»:** el candado tiembla, los tomatitos niegan con la cabeza y sale «Pues es lo que hay».
 - **Si acierta:** el candado se abre, el lazo se desata, salta confeti de corazones, los tomatitos se abrazan y sale «Hola tomatita… sigamos con el juego 😘». Pasa sola a la pantalla de las letras.
 
 #### Pantalla 2 · Juego de las letras y anagrama
 1. **Cabecera:** «¿Adónde nos vamos?» en manuscrita roja, con una pegatina de avión de papel ✈️ en la esquina.
 2. **Las 8 casillas:** fila de 8 fichas tipo Scrabble con borde de madera. Las vacías llevan «?» y las conseguidas muestran su letra con un brillo. En pantallas estrechas, que quepan en una fila (fichas más pequeñas) o en dos filas de 4.
-3. **Las 8 pruebas:** tarjetas de papel en cuadrícula de 2 columnas, cada una con su icono y número (❓ pregunta, 🧩 acertijo, 🃏 memory, 💌 reto final). Estados: bloqueada (candado), abierta (la que toca) o superada (check verde y su letra).
+3. **Las 8 pruebas:** tarjetas de papel en cuadrícula de 2 columnas, cada una con su icono y número (❓ pregunta, 🧩 acertijo, 🃏 memory, 🧺 atrapa tomatitos, 💌 reto final). Estados: bloqueada (candado), abierta (la que toca) o superada (check verde y su letra).
 4. **Botón secundario** pequeño: «¿Ya lo sabes? Adivina el destino».
 - **Al abrir una prueba:** tarjeta grande encima con la pregunta, el campo de respuesta y el botón «Comprobar».
   - Si falla: la tarjeta tiembla. A los 3 fallos aparece «💡 Pista».
@@ -529,6 +531,7 @@ Sale **solo la primera vez que abre la web cada día** (se guarda en localStorag
 #### Pantalla 3 · Revelación
 - **Entrada:** desde el centro se despliega un billete de viaje de papel, con troquel lateral, que gira hasta quedar de frente. A la vez, lluvia de confeti con minitomatitos y granadas.
 1. **El billete** (protagonista, media pantalla):
+   - Sello arriba del billete: «La ruta de los tomatitos 🍅»
    - Destino: «GRANADA» en grande, en rojo
    - Fechas: «8 – 10 enero 2027»
    - Pasajeros: «Tomatito & Tomatita»
@@ -547,7 +550,7 @@ Sale **solo la primera vez que abre la web cada día** (se guarda en localStorag
 4. **Al marcar cada cosa:** check verde tipo rotulador, un mini corazón que salta y la prenda que cae dentro de la maleta.
 5. **Con todo marcado:** la maleta se cierra de golpe, los tomatitos se suben encima y sale «¡Lista para la aventura!».
 6. Las marcas se mantienen si vuelve a entrar.
-7. **Botón:** «Seguir ➜», que lleva al mapa.
+7. **Botón:** «Seguir ➜», que lleva al mapa. Desactivado hasta que estén marcadas todas las casillas.
 
 #### Pantalla 5 · Parada tipo (plantilla para todas)
 Cada parada pasa por 4 estados en la misma pantalla:
@@ -723,7 +726,7 @@ Respuestas, palabras clave, frases y la carta viven en `stops`, que **solo lee e
 - Todos los textos de ella en español, con sus emojis (salvo las pistas, sección 2.7).
 - Botones de al menos 44 px de alto y campos de 16 px (para que iOS no haga zoom).
 - En los campos de respuesta: `autocapitalize="off"`, `autocorrect="off"` y `spellcheck="false"`, para que el autocorrector no le cambie la palabra.
-- `<title>` de todas las páginas: «La ruta de los tomatitos».
+- `<title>`: «Un regalo para ti 🎁» hasta la revelación y «La ruta de los tomatitos» desde la revelación (sección 2.8).
 - Probar en iPhone (Safari) y Android (Chrome).
 
 ---

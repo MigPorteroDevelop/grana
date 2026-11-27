@@ -100,9 +100,19 @@ function PinForm({ onOk }: { onOk: () => void }) {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 p-6">
       <h1 className="font-hand text-4xl text-tomato">Panel 🍅</h1>
-      <form onSubmit={submit} className="flex w-full max-w-xs flex-col gap-3">
+      <form onSubmit={submit} action="/admin" method="post" className="flex w-full max-w-xs flex-col gap-3">
+        {/* Usuario oculto: así el gestor de contraseñas del móvil ofrece guardar y autorrellenar el PIN. */}
+        <input
+          type="text"
+          name="username"
+          autoComplete="username"
+          value="tomatito-panel"
+          readOnly
+          hidden
+        />
         <input
           type="password"
+          name="password"
           inputMode="numeric"
           autoComplete="current-password"
           maxLength={8}

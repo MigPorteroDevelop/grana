@@ -55,25 +55,30 @@ await admin.resetAll();
 // ── Bloqueo ──
 let s = await buildPlayerState();
 assert.equal(s.stage, "lock");
-assert.equal((await p0.submitLock("los tomates")).correct, false);
-assert.equal((await p0.submitLock("  Los Tomatitos! ")).correct, true);
+const no = await p0.submitLock("NO");
+assert.equal(no.correct, false);
+assert.equal(no.text, "Pues es lo que hay");
+assert.equal((await p0.submitLock("SÍ")).correct, true);
 step("bloqueo");
 
 // ── Letras ──
 await rejects(() => p0.submitLetterChallenge(2, "casco"), "not_allowed");
-for (let i = 0; i < 2; i++) assert.equal((await p0.submitLetterChallenge(1, "china")).hint, null);
-assert.equal((await p0.submitLetterChallenge(1, "china")).hint, "Drift y uwu");
+const hintOf = (r: object) => (r as { hint?: string | null }).hint;
+for (let i = 0; i < 2; i++) assert.equal(hintOf(await p0.submitLetterChallenge(1, "china")), null);
+assert.equal(hintOf(await p0.submitLetterChallenge(1, "china")), "Drift y uwu");
 s = await buildPlayerState();
 assert.ok(s.stage === "letters" && s.letters.challenges[0].hint === "Drift y uwu");
 assert.equal((await p0.submitLetterChallenge(1, "JAPON")).correct, true);
 assert.equal((await p0.submitLetterChallenge(2, "un casco")).correct, true);
-assert.equal((await p0.completeMemory()).letter, "L");
+assert.equal((await p0.completeMinigame(3)).letter, "L");
 await p0.submitLetterChallenge(4, "ixil");
-await p0.submitLetterChallenge(5, "Hoyo");
-await p0.submitLetterChallenge(6, "ascensor");
+await rejects(() => p0.submitLetterChallenge(5, "hoyo"), "bad_request");
+assert.equal((await p0.completeMinigame(5)).letter, "B");
+await p0.submitLetterChallenge(6, "semaforo");
 await p0.submitLetterChallenge(7, "el reloj");
 await rejects(() => p0.submitAnagram(["A"]), "not_allowed");
-assert.equal((await p0.submitLetterChallenge(8, "  porque sí  ")).correct, true);
+assert.equal((await p0.submitLetterChallenge(8, "porque sí")).correct, false);
+assert.equal((await p0.submitLetterChallenge(8, "  porque eres tú  ")).correct, true);
 s = await buildPlayerState();
 assert.ok(s.stage === "letters" && s.letters.anagram);
 assert.deepEqual(s.letters.slots, ["A", "R", "L", "A", "B", "A", "M", "H"]);

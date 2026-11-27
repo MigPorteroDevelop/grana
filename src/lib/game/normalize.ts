@@ -13,6 +13,14 @@ export function normalize(input: string): string {
     .trim();
 }
 
+/** Número de palabras (lo que esté separado por espacios). */
+export function wordCount(input: string): number {
+  return input.trim().split(/\s+/).filter(Boolean).length;
+}
+
+/** Mínimo de palabras de los textos libres que dan letra (reto 8), para que no pase sin escribir la frase. */
+export const MIN_FREE_TEXT_WORDS = 3;
+
 /** ¿La respuesta coincide con alguna válida? También acepta todo junto («te quiero» = «tequiero»). */
 export function matches(input: string, valid: readonly string[]): boolean {
   const n = normalize(input);

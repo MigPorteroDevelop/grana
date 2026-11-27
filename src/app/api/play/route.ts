@@ -2,7 +2,7 @@ import { z } from "zod";
 import { handleError, json, notFound } from "@/lib/api";
 import { isPlayerRequest } from "@/lib/auth/player";
 import {
-  completeMemory,
+  completeMinigame,
   guessDestination,
   submitAnagram,
   submitLetterChallenge,
@@ -26,7 +26,7 @@ const n = z.number().int().positive();
 const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("lock"), answer: text }),
   z.object({ action: z.literal("letter"), id: z.number().int(), answer: text }),
-  z.object({ action: z.literal("memory") }),
+  z.object({ action: z.literal("minigame"), id: z.number().int() }),
   z.object({ action: z.literal("anagram"), letters: z.array(z.string().max(2)).max(20) }),
   z.object({ action: z.literal("destination"), answer: text }),
   z.object({ action: z.literal("suitcase"), index: z.number().int(), checked: z.boolean() }),
@@ -45,8 +45,8 @@ async function run(a: PlayAction) {
       return submitLock(a.answer);
     case "letter":
       return submitLetterChallenge(a.id, a.answer);
-    case "memory":
-      return completeMemory();
+    case "minigame":
+      return completeMinigame(a.id);
     case "anagram":
       return submitAnagram(a.letters);
     case "destination":

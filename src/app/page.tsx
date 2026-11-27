@@ -1,4 +1,6 @@
-// Provisional (paso 1). Sin token válido la web no enseña nada.
+import { PlayerApp } from "@/components/player/PlayerApp";
+
+// La web de ella. El token va en el fragmento de la URL del QR: https://dominio/#TOKEN
 export default function Home() {
-  return <main className="min-h-dvh" />;
+  return <PlayerApp />;
 }

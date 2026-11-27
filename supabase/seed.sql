@@ -7,10 +7,12 @@
 insert into content (key, value) values
 
 ('lock', $j${
-  "intro": "Tienes un regalo pendiente. Para abrirlo, demuestra que eres tú.",
-  "question": "¿Cómo nos llamamos tú y yo?",
-  "answers": ["tomatitos", "los tomatitos"],
-  "fail": "Mmm… eso no lo diría mi tomatita. Prueba otra vez.",
+  "intro": "Tienes un regalo pendiente… pero antes, una pregunta importante 🎁",
+  "question": "¿Estás preparada para tu regalo?",
+  "yes": "SÍ",
+  "no": "NO",
+  "answers": ["sí"],
+  "fail": "Pues es lo que hay",
   "success": "Hola tomatita… sigamos con el juego 😘"
 }$j$::jsonb),
 
@@ -24,11 +26,23 @@ insert into content (key, value) values
   "symbols": ["🍅", "🏍️", "⭐", "❤️", "🌙", "🎁"]
 }$j$::jsonb),
 
+('catch_game', $j${
+  "target": 25,
+  "seconds": 25,
+  "good": "🍅",
+  "bad": ["🥕"],
+  "bad_penalty": 2,
+  "start": "¡Empezar!",
+  "retry": "¡Casi! Prueba otra vez 💪",
+  "retry_button": "Otra vez"
+}$j$::jsonb),
+
 ('anagram', $j${
   "word": "ALHAMBRA",
   "ready": "¡Ya tienes todas las letras! Ordénalas y descubre qué nos espera 🧳",
   "fail": "Casi… prueba otro orden 🤔",
-  "success": "¡LA ALHAMBRA! 😍 Prepárate, que este finde la vas a tener muy cerquita…"
+  "success_title": "¡LA ALHAMBRA! 😍",
+  "success": "Prepárate, que este finde la vas a tener muy cerquita…"
 }$j$::jsonb),
 
 ('destination', $j${
@@ -44,8 +58,9 @@ insert into content (key, value) values
 
 ('revelation', $j${
   "title": "¡Nos vamos a Granada! Del 8 al 10 de enero, solos tú y yo.",
-  "message": "Este año los Reyes han venido con un regalo un poco distinto: un finde entero para nosotros dos. Sin prisas, sin planes de nadie más, solo tú y yo. Te lo mereces todo, tomatita, y esto es solo el principio. Ve preparando la maleta… 🍅",
+  "message": "Este año los Reyes han venido con un regalo un poco distinto, un finde entero para nosotros dos. Sin prisas, sin planes de nadie más, solo tú y yo. Te lo mereces todo, tomatita, y esto es solo el principio. Ve preparando la maleta… 🍅",
   "ticket": {
+    "header": "La ruta de los tomatitos 🍅",
     "destination": "GRANADA",
     "dates": "8 – 10 enero 2027",
     "passengers": "Tomatito & Tomatita",
@@ -114,10 +129,11 @@ insert into phase0_challenges (id, letter, kind, icon, prompt, answers, accept_a
    '{}', false, null),
 (4, 'A', 'question', '❓', $$¿Cuál es la marca de tubo de escape que quiero ponerle a la moto?$$,
    array['ixil'], false, $$Si no lo sabes me tienes que hacer la del tucán...$$),
-(5, 'B', 'riddle',   '🧩', $$Cuanto más le quitas, más grande se hace.$$,
-   array['agujero', 'un agujero', 'el agujero', 'hoyo'], false, $$Es lo que tiene una rueda pinchada$$),
+-- Minijuego «Atrapa tomatitos» (sustituye al acertijo del agujero). Configuración en content.catch_game.
+(5, 'B', 'catch',    '🧺', $$Atrapa 25 tomatitos antes de que se acabe el tiempo 🍅$$,
+   '{}', false, null),
 (6, 'A', 'question', '❓', $$¿Qué sonido sé hacer con la boca?$$,
-   array['pájaro', 'ascensor'], false, $$O vuela o te lleva a tu casa$$),
+   array['pájaro', 'semáforo'], false, $$O vuela o te lleva a tu casa$$),
 (7, 'M', 'riddle',   '🧩', $$Tengo agujas y no sé coser, tengo números y no sé contar.$$,
    array['reloj', 'un reloj', 'el reloj'], false, $$Me miras cuando llegas tarde$$),
 (8, 'H', 'final',    '💌', $$Escribe en una frase por qué me quieres 💌$$,
