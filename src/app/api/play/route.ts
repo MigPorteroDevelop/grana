@@ -9,6 +9,8 @@ import {
   submitLock,
   toggleSuitcase,
 } from "@/lib/game/phase0";
+import { answerQuestion, openChest, redeemVoucher } from "@/lib/game/closing";
+import { devFakePhoto } from "@/lib/game/dev";
 import { buildPlayerState } from "@/lib/game/player-state";
 import {
   claimReward,
@@ -35,6 +37,11 @@ const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("keyword"), n, answer: text }),
   z.object({ action: z.literal("answer"), n, challengeId: z.string().max(40), value: text }),
   z.object({ action: z.literal("claim"), n }),
+  z.object({ action: z.literal("openChest") }),
+  z.object({ action: z.literal("closingAnswer"), value: text }),
+  z.object({ action: z.literal("redeem"), id: z.number().int() }),
+  // Solo en desarrollo, hasta el paso 6.
+  z.object({ action: z.literal("devPhoto"), n, challengeId: z.string().max(40) }),
 ]);
 
 export type PlayAction = z.infer<typeof Action>;
@@ -63,6 +70,14 @@ async function run(a: PlayAction) {
       return submitChallengeAnswer(a.n, a.challengeId, a.value);
     case "claim":
       return claimReward(a.n);
+    case "openChest":
+      return openChest();
+    case "closingAnswer":
+      return answerQuestion(a.value);
+    case "redeem":
+      return redeemVoucher(a.id);
+    case "devPhoto":
+      return devFakePhoto(a.n, a.challengeId);
   }
 }
 

@@ -208,7 +208,10 @@ function CurrentCard({ state, act, busy }: { state: AdminState; act: Act; busy: 
   return (
     <section className="sticky top-2 z-10 rounded-2xl bg-tomato p-4 text-white shadow-lg">
       {!target ? (
-        <p className="py-4 text-center font-hand text-3xl">Ruta terminada 🏆</p>
+        <>
+          <p className="py-4 text-center font-hand text-3xl">Ruta terminada 🏆</p>
+          <ChestBtn state={state} act={act} busy={busy} tone="light" />
+        </>
       ) : (
         <>
           <p className="text-xs font-bold tracking-wide uppercase opacity-80">
@@ -247,20 +250,39 @@ function CurrentCard({ state, act, busy }: { state: AdminState; act: Act; busy: 
               Desbloquear ahora
             </Btn>
           </div>
-          {current?.isDinner && current.status === "unlocked" && (
+          {current?.releaseLabel && current.status === "unlocked" && (
             <Btn
               tone="light"
-              onClick={() => act({ action: "releaseLetter" })}
+              onClick={() => act({ action: "release", stopId: current.id })}
               disabled={busy || current.letterReleased}
               className="mt-2 w-full"
             >
-              {current.letterReleased ? "Carta abierta ✅" : "Abrir carta 💌"}
+              {current.letterReleased ? "Abierto ✅" : current.releaseLabel}
             </Btn>
           )}
           <p className="mt-2 text-xs opacity-80">{state.reminder}</p>
         </>
       )}
     </section>
+  );
+}
+
+/** «Abrir el cofre 🎁»: solo con la Alhambra superada. */
+function ChestBtn({ state, act, busy, tone }: { state: AdminState; act: Act; busy: boolean; tone?: "light" }) {
+  if (!state.chest.available) return null;
+  return (
+    <Btn
+      tone={tone}
+      onClick={() => act({ action: "releaseChest" })}
+      disabled={busy || state.chest.state !== "locked"}
+      className="mt-2 w-full"
+    >
+      {state.chest.state === "locked"
+        ? "Abrir el cofre 🎁"
+        : state.chest.state === "ready"
+          ? "Cofre listo · falta que lo abra ella"
+          : "Cofre abierto ✅"}
+    </Btn>
   );
 }
 
@@ -274,10 +296,17 @@ function Phase0Card({ p }: { p: AdminState["phase0"] }) {
       ? `Revelado por ${p.revealedBy} · ${clock(p.revealedAt)}`
       : `Letras: ${solved}/8`;
 
+  // Plegable: desplegada mientras dura la Fase 0; tras la revelación, plegada (no hay nada que controlar).
   return (
-    <Card title="Fase 0 · Reyes">
-      <p className="mb-2 font-bold">{where}</p>
-      <div className="flex flex-col gap-1">
+    <details open={!p.revealedAt} className="group rounded-2xl border border-ink/10 bg-paper p-4 shadow-sm">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="block font-hand text-2xl text-tomato">Fase 0 · Reyes</span>
+          <span className="text-sm font-bold">{where}</span>
+        </span>
+        <span className="text-xl text-ink/50 transition group-open:rotate-180">▾</span>
+      </summary>
+      <div className="mt-3 flex flex-col gap-1">
         <Answers label={`Bloqueo (${p.lockFails} fallos)`} values={p.lockAnswers} />
         <Answers label={`Adivina el destino (${p.destinationFails} fallos)`} values={p.destinationAnswers} />
         <Answers label="Anagrama" values={[p.anagramWord]} />
@@ -298,7 +327,7 @@ function Phase0Card({ p }: { p: AdminState["phase0"] }) {
           </li>
         ))}
       </ol>
-    </Card>
+    </details>
   );
 }
 
@@ -306,15 +335,24 @@ function Phase0Card({ p }: { p: AdminState["phase0"] }) {
 
 function StopCard({ stop, state, act, busy }: { stop: AdminStop; state: AdminState; act: Act; busy: boolean }) {
   const other = state.current && state.current.id !== stop.id;
-  const canToggle = stop.kind === "optional" && (stop.status === "hidden" || stop.status === "locked" || stop.status === "active");
-  const canUnlock = (stop.status === "locked" || stop.status === "active") && !other;
+  const canToggle = stop.kind === "optional" && stop.status !== "completed";
+  // Si la que está en curso es opcional, se puede saltar: se oculta sola al activar otra.
+  const skippable = !!other && state.current!.kind === "optional";
+  const canActivate = stop.status === "locked" && (!state.current || skippable);
+  const canUnlock =
+    (stop.status === "locked" && (!other || skippable)) || (stop.status === "active" && !other);
+  const skipOk = () =>
+    !other || stop.status !== "locked" || confirm(`Se ocultará «${state.current!.name}», que está en curso. ¿Seguir?`);
   const canReset = stop.status !== "hidden" && stop.status !== "locked" && !other;
   const isCurrent = state.current?.id === stop.id;
 
   return (
     <section
-      className={`rounded-2xl border bg-paper p-4 shadow-sm ${
+      className={`rounded-2xl border p-4 shadow-sm ${
         isCurrent ? "border-tomato ring-2 ring-tomato/30" : "border-ink/10"
+      } ${
+        // Sin activar (pendiente u oculta): en gris.
+        stop.status === "locked" || stop.status === "hidden" ? "bg-[#e9e5df] text-ink/55 grayscale" : "bg-paper"
       } ${stop.status === "hidden" ? "opacity-60" : ""}`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -330,7 +368,14 @@ function StopCard({ stop, state, act, busy }: { stop: AdminStop; state: AdminSta
           <button
             type="button"
             disabled={busy || !canToggle}
-            onClick={() => act({ action: "setHidden", stopId: stop.id, hidden: stop.status !== "hidden" })}
+            onClick={() => {
+              if (
+                stop.status === "unlocked" &&
+                !confirm(`¿Ocultar «${stop.name}» a medias? Se borran sus respuestas y puntos; sus fotos pasan a libres.`)
+              )
+                return;
+              act({ action: "setHidden", stopId: stop.id, hidden: stop.status !== "hidden" });
+            }}
             className="min-h-11 shrink-0 rounded-full border-2 border-ink/15 px-3 text-sm font-bold disabled:opacity-40"
           >
             {stop.status === "hidden" ? "⚪ Oculta" : "🟢 Activa"}
@@ -348,22 +393,47 @@ function StopCard({ stop, state, act, busy }: { stop: AdminStop; state: AdminSta
         )}
       </div>
 
-      {stop.isDinner && (
+      {(stop.secret || stop.note || stop.releaseLabel) && (
         <div className="mt-3 rounded-xl bg-tomato/10 p-3 text-sm">
-          <p className="font-bold">🤫 {stop.secret}</p>
-          <p className="mt-1">{stop.note}</p>
-          <Btn
-            onClick={() => act({ action: "releaseLetter" })}
-            disabled={busy || stop.status !== "unlocked" || stop.letterReleased}
-            className="mt-2 w-full"
-          >
-            {stop.letterReleased ? "Carta abierta ✅" : "Abrir carta 💌"}
-          </Btn>
+          {stop.secret && <p className="font-bold">🤫 {stop.secret}</p>}
+          {stop.note && <p className={stop.secret ? "mt-1" : "font-bold"}>📝 {stop.note}</p>}
+          {stop.releaseLabel && (
+            <Btn
+              onClick={() => act({ action: "release", stopId: stop.id })}
+              disabled={busy || stop.status !== "unlocked" || stop.letterReleased}
+              className="mt-2 w-full"
+            >
+              {stop.letterReleased ? "Abierto ✅" : stop.releaseLabel}
+            </Btn>
+          )}
+          {stop.isLast && (
+            <>
+              <ChestBtn state={state} act={act} busy={busy} />
+              <details className="mt-3">
+                <summary className="min-h-8 cursor-pointer font-bold">Mensaje final</summary>
+                <p className="mt-1 whitespace-pre-line">{state.finalMessage}</p>
+              </details>
+            </>
+          )}
         </div>
       )}
 
+      {canActivate && (
+        <Btn
+          onClick={() => skipOk() && act({ action: "activateStop", stopId: stop.id })}
+          disabled={busy}
+          className="mt-3 w-full"
+        >
+          Activar esta
+        </Btn>
+      )}
+
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <Btn tone="ghost" onClick={() => act({ action: "unlockNow", stopId: stop.id })} disabled={busy || !canUnlock}>
+        <Btn
+          tone="ghost"
+          onClick={() => skipOk() && act({ action: "unlockNow", stopId: stop.id })}
+          disabled={busy || !canUnlock}
+        >
           Desbloquear ahora
         </Btn>
         <Btn

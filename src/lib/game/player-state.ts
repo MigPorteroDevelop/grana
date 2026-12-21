@@ -1,10 +1,12 @@
 import "server-only";
-import { nextOpenChallenge } from "./phase0";
+import { chestState, QUESTION_ID } from "./closing";
+import { canGuessDestination, nextOpenChallenge } from "./phase0";
 import { totalTomatoes } from "./points";
 import { playerChannel } from "./realtime";
-import { getAnswers, getContent, getGame, getPhase0, getPhotos, getStopStates, getStops } from "./repo";
+import { getAnswers, getContent, getGame, getPhase0, getPhotos, getStopStates, getStops, getVouchers } from "./repo";
 import { allRequiredDone, challengeDone, isRequired } from "./stops";
 import { STOP_IDS, type ChallengeDef, type StopStatus } from "./types";
+import { priceVouchers } from "./vouchers";
 
 // Lo ÚNICO que recibe el móvil de ella (sección 11.3):
 // - Nada de Granada/Alhambra antes de la revelación.
@@ -33,7 +35,7 @@ export type StopView = {
   dayLabel: string;
   dayOrd: number;
   status: Exclude<StopStatus, "hidden">;
-  variant?: "normal" | "dinner" | "epilogue";
+  variant?: "normal" | "dinner";
   icon?: string;
   name?: string; // solo superada
   activationText?: string | null;
@@ -96,7 +98,8 @@ export async function buildPlayerState() {
         challenges,
         memorySymbols: content.memory.symbols,
         catchGame: content.catch_game,
-        destinationButton: content.destination.button,
+        // null hasta superar los minijuegos.
+        destinationButton: canGuessDestination(all, game.phase0_solved) ? content.destination.button : null,
         anagram: allSolved ? { ready: content.anagram.ready, tiles: all.map((c) => c.letter) } : null,
       },
     };
@@ -111,17 +114,26 @@ export async function buildPlayerState() {
   ]);
   const common = content.stops_common;
 
+  // La parada más avanzada a la que se ha llegado: las opcionales anteriores que se quedaron
+  // sin hacer no salen en el mapa (se las ha saltado y el camino se une sin hueco).
+  const reached = Math.max(
+    0,
+    ...stops.filter((s) => states.get(s.id)?.status !== "hidden" && states.get(s.id)?.status !== "locked").map((s) => s.ord),
+  );
+
   const views: StopView[] = [];
   for (const stop of stops) {
     const st = states.get(stop.id);
     if (!st || st.status === "hidden") continue;
+    if (st.status === "locked" && stop.kind === "optional" && stop.ord < reached) continue;
     const v: StopView = { n: stop.ord, dayLabel: stop.day_label, dayOrd: stop.day_ord, status: st.status };
     views.push(v);
     if (st.status === "locked") continue;
 
     // active+
-    v.variant = stop.id === STOP_IDS.dinner ? "dinner" : stop.id === STOP_IDS.epilogue ? "epilogue" : "normal";
-    v.icon = stop.icon;
+    v.variant = stop.id === STOP_IDS.dinner ? "dinner" : "normal";
+    // El icono destripa el sitio: solo cuando lo ha acertado o ya ha llegado (palabra clave).
+    v.icon = st.status !== "active" || st.pre_solved ? stop.icon : undefined;
     v.activationText = st.activation_text;
     v.hint = stop.hint;
     v.pre = stop.pre && {
@@ -177,9 +189,16 @@ export async function buildPlayerState() {
 
   const firstStatus = states.get(STOP_IDS.firstFriday)?.status;
 
+  // ── El cierre: nada de su contenido sale hasta que toca ──
+  const chest = chestState(answers);
+  const e = content.epilogue;
+
   return {
     ...base,
     stage: "trip" as const,
+    chest,
+    chestIntro: chest === "locked" ? null : { text: e.chest_text, button: e.chest_button },
+    closing: chest === "open" ? await buildClosing() : null,
     revelation: {
       ...content.revelation,
       countdown: content.countdown,
@@ -194,9 +213,40 @@ export async function buildPlayerState() {
     waitingText: content.waiting.text,
     guess: { prompt: common.guess_prompt, skip: common.guess_skip },
     stops: views,
-    lastLink: lastCompleted?.link_text ?? null,
+    lastLink: chest === "locked" ? (lastCompleted?.link_text ?? null) : null,
     freePhoto: firstStatus === "active" || firstStatus === "unlocked" || firstStatus === "completed",
   };
+
+  async function buildClosing() {
+    const vouchers = priceVouchers(await getVouchers(), tomatoes);
+    const titles = { deseo: e.postit_deseo, antes: e.postit_antes };
+    const liked = answers.find((a) => a.scope === STOP_IDS.last && a.challenge_id === QUESTION_ID)?.value;
+    return {
+      title: e.title,
+      subtitle: e.subtitle,
+      // Lo ganado en total, aunque luego lo gaste en la tienda.
+      score: tomatoes + vouchers.reduce((sum, v) => sum + (v.redeemed_at ? v.cost : 0), 0),
+      scoreLabel: e.score_label,
+      scoreButton: e.score_button,
+      shopTitle: e.shop_title,
+      shopText: e.shop_text,
+      vouchers: vouchers.map((v) => ({ id: v.id, cost: v.cost, text: v.text, redeemed: !!v.redeemed_at })),
+      nextButton: e.next_button,
+      question: liked ? null : e.question, // null si ya la ha contestado
+      answersTitle: e.answers_title,
+      // Sin respuesta (parada oculta), no hay pósit.
+      postits: [
+        ...stops.flatMap((s) =>
+        s.challenges.flatMap((c) => {
+          const text = answers.find((a) => a.scope === s.id && a.challenge_id === c.id)?.value;
+          return c.epilogue && text ? [{ title: titles[c.epilogue], text }] : [];
+        }),
+      ),
+        ...(liked ? [{ title: e.postit_gustado, text: liked }] : []),
+      ],
+      finalMessage: e.final_message,
+    };
+  }
 }
 
 export type PlayerState = Awaited<ReturnType<typeof buildPlayerState>>;

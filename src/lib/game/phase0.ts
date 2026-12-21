@@ -16,6 +16,11 @@ export function nextOpenChallenge(all: Phase0Row[], solved: number[]): Phase0Row
   return all.find((c) => !solved.includes(c.id)) ?? null;
 }
 
+/** «Adivina el destino» no se abre hasta superar los minijuegos, para que no se los salte. */
+export function canGuessDestination(all: Phase0Row[], solved: number[]): boolean {
+  return all.every((c) => (c.kind !== "memory" && c.kind !== "catch") || solved.includes(c.id));
+}
+
 // ───────── Bloqueo ─────────
 
 export async function submitLock(answer: string) {
@@ -94,6 +99,8 @@ export async function submitAnagram(letters: string[]) {
 export async function guessDestination(answer: string) {
   const [game, all, content] = await Promise.all([getGame(), getPhase0(), getContent()]);
   requireLetters(game);
+  if (!canGuessDestination(all, game.phase0_solved))
+    throw new GameError("not_allowed", "Primero hay que superar los minijuegos");
   const d = content.destination;
 
   const kind = matches(answer, d.alhambra) ? "alhambra" : matches(answer, d.granada) ? "granada" : null;

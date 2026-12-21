@@ -12,6 +12,7 @@ const { totalTomatoes } = await import("@/lib/game/points");
 const p0 = await import("@/lib/game/phase0");
 const st = await import("@/lib/game/stops");
 const admin = await import("@/lib/game/admin");
+const closing = await import("@/lib/game/closing");
 const { GameError } = await import("@/lib/game/errors");
 
 const step = (msg: string) => console.log(`✓ ${msg}`);
@@ -62,18 +63,23 @@ assert.equal((await p0.submitLock("SÍ")).correct, true);
 step("bloqueo");
 
 // ── Letras ──
-await rejects(() => p0.submitLetterChallenge(2, "casco"), "not_allowed");
-const hintOf = (r: object) => (r as { hint?: string | null }).hint;
-for (let i = 0; i < 2; i++) assert.equal(hintOf(await p0.submitLetterChallenge(1, "china")), null);
-assert.equal(hintOf(await p0.submitLetterChallenge(1, "china")), "Drift y uwu");
+await rejects(() => p0.completeMinigame(2), "not_allowed");
+await rejects(() => p0.submitLetterChallenge(1, "hoyo"), "bad_request");
+await rejects(() => p0.guessDestination("granada"), "not_allowed");
+assert.equal((await p0.completeMinigame(1)).letter, "A");
+await rejects(() => p0.guessDestination("granada"), "not_allowed");
 s = await buildPlayerState();
-assert.ok(s.stage === "letters" && s.letters.challenges[0].hint === "Drift y uwu");
-assert.equal((await p0.submitLetterChallenge(1, "JAPON")).correct, true);
-assert.equal((await p0.submitLetterChallenge(2, "un casco")).correct, true);
-assert.equal((await p0.completeMinigame(3)).letter, "L");
-await p0.submitLetterChallenge(4, "ixil");
-await rejects(() => p0.submitLetterChallenge(5, "hoyo"), "bad_request");
-assert.equal((await p0.completeMinigame(5)).letter, "B");
+assert.ok(s.stage === "letters" && s.letters.destinationButton === null);
+assert.equal((await p0.completeMinigame(2)).letter, "R");
+await rejects(() => p0.submitLetterChallenge(4, "casco"), "not_allowed");
+const hintOf = (r: object) => (r as { hint?: string | null }).hint;
+for (let i = 0; i < 2; i++) assert.equal(hintOf(await p0.submitLetterChallenge(3, "china")), null);
+assert.equal(hintOf(await p0.submitLetterChallenge(3, "china")), "Drift y uwu");
+s = await buildPlayerState();
+assert.ok(s.stage === "letters" && s.letters.challenges[2].hint === "Drift y uwu" && s.letters.destinationButton);
+assert.equal((await p0.submitLetterChallenge(3, "JAPON")).correct, true);
+assert.equal((await p0.submitLetterChallenge(4, "un casco")).correct, true);
+await p0.submitLetterChallenge(5, "ixil");
 await p0.submitLetterChallenge(6, "semaforo");
 await p0.submitLetterChallenge(7, "el reloj");
 await rejects(() => p0.submitAnagram(["A"]), "not_allowed");
@@ -110,7 +116,7 @@ step("revelación, mapa sin spoilers, maleta");
 await admin.setHidden("paseo", true);
 await rejects(() => admin.setHidden("piso", true), "not_allowed");
 assert.equal((await admin.activateNext()).stopId, "piso");
-await rejects(() => admin.activateNext(), "conflict");
+await rejects(() => admin.activateStop("mexico"), "conflict");
 const nPiso = await ord("piso");
 s = await buildPlayerState();
 assert.ok(s.stage === "trip" && s.freePhoto);
@@ -173,7 +179,7 @@ s = await buildPlayerState();
 const cenaUnlocked = s.stage === "trip" ? s.stops.find((x) => x.n === nCena) : null;
 assert.equal(cenaUnlocked?.afterPhotoText, "Disfruta de la cena… cuando llegue el postre, hay algo para ti 💌");
 assert.equal(cenaUnlocked?.letterReady, false);
-await admin.releaseLetter();
+await admin.release("cena");
 claim = await st.claimReward(nCena);
 assert.equal(claim.points, 20);
 assert.ok(claim.letter?.startsWith("Tomatita:"));
@@ -199,20 +205,53 @@ await admin.unlockNow("banuelo");
 const nBan = await ord("banuelo");
 await st.submitChallengeAnswer(nBan, "estrellas", "12");
 await fakePhoto("banuelo", "foto");
-assert.equal((await st.claimReward(nBan)).link, "Ya casi… queda lo último.");
+assert.equal((await st.claimReward(nBan)).link, "Ahora toca subir… lo mejor del finde todavía no lo has visto.");
 
-assert.equal((await admin.activateNext()).stopId, "epilogo");
-const nEpi = await ord("epilogo");
-for (let i = 0; i < 2; i++) assert.equal((await st.submitKeyword(nEpi, "hola")).hint, null);
-assert.equal((await st.submitKeyword(nEpi, "hola")).hint, "Dos palabras que me encanta oírte decir");
-assert.equal((await st.submitKeyword(nEpi, "TE AMO")).correct, true);
+assert.equal((await admin.activateNext()).stopId, "alhambra");
+const nAlh = await ord("alhambra");
+assert.equal((await st.submitPre(nAlh, "el generalife")).correct, false);
+assert.equal((await st.submitPre(nAlh, "LA ALHAMBRA")).correct, true);
+assert.equal((await st.submitKeyword(nAlh, "leones")).correct, true);
+await rejects(() => closing.releaseChest(), "not_allowed");
+await fakePhoto("alhambra", "foto");
+assert.equal((await st.claimReward(nAlh)).link, "Ya casi… queda lo último.");
+
+await rejects(() => admin.activateNext(), "not_found");
+step("bañuelo y alhambra (última parada)");
+
+// 40 letras + piso 10 + tetería 10 + México 10 + churros 10 (bonus perdido) + cena 20 + bañuelo 10
+// + alhambra 10 + regalo 10
+assert.equal(await totalTomatoes(), 130);
+step("total: 130 🍅");
+
+// ── Cierre ──
 s = await buildPlayerState();
-assert.ok(s.stage === "trip" && s.stops.find((x) => x.n === nEpi)?.status === "completed");
-step("bañuelo y epílogo");
-
-// 40 letras + piso 10 + tetería 10 + México 10 + churros 10 (bonus perdido) + cena 20 + bañuelo 10 + regalo 10
-assert.equal(await totalTomatoes(), 120);
-step("total: 120 🍅");
+assert.ok(s.stage === "trip" && s.chest === "locked" && !s.chestIntro && !s.closing);
+assert.equal(s.lastLink, "Ya casi… queda lo último.");
+await rejects(() => closing.openChest(), "not_allowed");
+await closing.releaseChest();
+s = await buildPlayerState();
+assert.ok(s.stage === "trip" && s.chest === "ready" && s.chestIntro && !s.closing);
+await rejects(() => closing.redeemVoucher(1), "not_allowed");
+await rejects(() => closing.answerQuestion("pronto"), "not_allowed");
+await closing.openChest();
+s = await buildPlayerState();
+assert.ok(s.stage === "trip" && s.closing?.question && s.closing.postits.length === 0);
+await closing.answerQuestion("Estar contigo");
+await closing.redeemVoucher(3);
+await closing.redeemVoucher(3); // doble toque: no cobra dos veces
+assert.equal(await totalTomatoes(), 86); // 130 → 43 + 43 + 44
+await closing.redeemVoucher(1);
+await closing.redeemVoucher(2);
+assert.equal(await totalTomatoes(), 0);
+s = await buildPlayerState();
+assert.ok(s.stage === "trip" && s.closing);
+assert.equal(s.closing.score, 130);
+assert.equal(s.closing.question, null);
+assert.deepEqual(s.closing.vouchers.map((v) => v.redeemed), [true, true, true]);
+assert.deepEqual(s.closing.postits, [{ title: "Lo que más me ha gustado del finde", text: "Estar contigo" }]);
+assert.ok(s.closing.finalMessage.endsWith("Te quiero, tomatita 🍅"));
+step("cofre, tienda, pósits y mensaje final");
 
 await admin.resetAll();
 assert.equal(await totalTomatoes(), 0);

@@ -101,13 +101,7 @@ export async function submitKeyword(n: number, answer: string) {
     return { correct: false as const, hint };
   }
 
-  const now = nowIso();
-  // El epílogo no tiene retos ni premio: la palabra clave lo da por terminado.
-  const patch: Partial<StopStateRow> =
-    stop.id === STOP_IDS.epilogue
-      ? { status: "completed", unlocked_at: now, completed_at: now }
-      : { status: "unlocked", unlocked_at: now };
-  await transitionStop(stop.id, ["active"], patch);
+  await transitionStop(stop.id, ["active"], { status: "unlocked", unlocked_at: nowIso() });
   return { correct: true as const };
 }
 

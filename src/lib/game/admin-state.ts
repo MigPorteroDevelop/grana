@@ -1,4 +1,5 @@
 import "server-only";
+import { CHEST_ID, chestState, QUESTION_ID } from "./closing";
 import { nextOpenChallenge } from "./phase0";
 import { totalTomatoes } from "./points";
 import {
@@ -28,10 +29,11 @@ export type AdminStop = {
   pre: { type: "question" | "guess"; prompt: string; answers: string[]; solved: boolean; fails: number } | null;
   keywordFails: number;
   isDinner: boolean;
-  isEpilogue: boolean;
+  isLast: boolean; // lleva el botón «Abrir el cofre 🎁»
   secret: string | null;
   note: string | null;
   letterReleased: boolean;
+  releaseLabel: string | null; // botón para abrir lo que espera (la carta de la cena)
   activatedAt: string | null;
   completedAt: string | null;
 };
@@ -70,10 +72,11 @@ export async function buildAdminState() {
       },
       keywordFails: st.keyword_fails,
       isDinner: s.id === STOP_IDS.dinner,
-      isEpilogue: s.id === STOP_IDS.epilogue,
+      isLast: s.id === STOP_IDS.last,
       secret: s.admin_secret,
       note: s.admin_note,
       letterReleased: st.letter_released,
+      releaseLabel: s.id === STOP_IDS.dinner ? "Abrir carta 💌" : null,
       activatedAt: st.activated_at,
       completedAt: st.completed_at,
     };
@@ -107,11 +110,13 @@ export async function buildAdminState() {
   };
 
   // ── Sus respuestas, en orden de llegada ──
-  const writtenAnswers = answers.map((a) => {
+  const writtenAnswers = answers.filter((a) => a.challenge_id !== CHEST_ID).map((a) => {
     if (a.scope === "phase0") {
       const c = phase0.find((x) => String(x.id) === a.challenge_id);
       return { where: "Fase 0 · letras", label: c?.prompt ?? `Prueba ${a.challenge_id}`, value: a.value, at: a.created_at };
     }
+    if (a.scope === STOP_IDS.last && a.challenge_id === QUESTION_ID)
+      return { where: "El cierre", label: content.epilogue.question, value: a.value, at: a.created_at };
     const stop = stops.find((s) => s.id === a.scope);
     const ch = stop?.challenges.find((c) => c.id === a.challenge_id);
     const value =
@@ -129,6 +134,11 @@ export async function buildAdminState() {
     tomatoes,
     photoCount: photos.length,
     lastVisitAt: game.last_visit_at,
+    chest: {
+      state: chestState(answers),
+      available: states.get(STOP_IDS.last)?.status === "completed",
+    },
+    finalMessage: content.epilogue.final_message,
     reminder: content.stops_common.panel_reminder,
     current,
     next,

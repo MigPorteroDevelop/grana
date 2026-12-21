@@ -3,6 +3,9 @@
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
+/** Hueco a la izquierda del contador (ahí va «Mis vales»). */
+export const COUNTER_SLOT = "counter-slot";
+
 /** Contador 🍅 fijo arriba a la derecha. Sube (o baja) con animación. */
 export function TomatoCounter({ value }: { value: number }) {
   const mv = useMotionValue(value);
@@ -23,7 +26,8 @@ export function TomatoCounter({ value }: { value: number }) {
   }, [value, mv]);
 
   return (
-    <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,calc(50vw-240px+0.75rem))] z-30">
+    <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,calc(50vw-240px+0.75rem))] z-30 flex items-center gap-2">
+      <div id={COUNTER_SLOT} />
       <motion.div
         key={delta?.id ?? 0}
         initial={delta ? { scale: 1.25 } : false}

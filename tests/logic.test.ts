@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { matches, normalize, wordCount } from "../src/lib/game/normalize";
+import { priceVouchers } from "../src/lib/game/vouchers";
 import { pickActivationText, pickLink } from "../src/lib/game/links";
 
 test("normalize: mayúsculas, tildes, ñ, espacios y puntuación", () => {
@@ -47,7 +48,7 @@ test("pickLink: tabla del apartamento", () => {
   assert.equal(pickLink(piso, new Set(["teteria", "paseo"]), neutral), "pais");
 });
 
-test("pickLink: sin enlace (epílogo) y neutro si nada cuadra", () => {
+test("pickLink: sin enlace y neutro si nada cuadra", () => {
   assert.equal(pickLink({ links: [] }, new Set(), neutral), null);
   assert.equal(pickLink({ links: [{ notHidden: ["x"], text: "a" }] }, new Set(["x"]), neutral), neutral);
 });
@@ -57,4 +58,22 @@ test("pickActivationText: cena con atardecer oculto", () => {
   assert.equal(pickActivationText(cena, new Set(["atardecer"])), "guapos");
   assert.equal(pickActivationText(cena, new Set()), null);
   assert.equal(pickActivationText({ activation_note: null }, new Set(["atardecer"])), null);
+});
+
+test("priceVouchers: reparte todo y siempre se pueden canjear los tres, en cualquier orden", () => {
+  for (const total of [0, 1, 40, 105, 124, 125, 175]) {
+    for (const order of [[1, 2, 3], [3, 1, 2], [2, 3, 1]]) {
+      let vs = [1, 2, 3].map((id) => ({ id, cost: 0, text: "", redeemed_at: null as string | null }));
+      let left = total;
+      const first = priceVouchers(vs, left).map((v) => v.cost);
+      for (const id of order) {
+        const cost = priceVouchers(vs, left).find((v) => v.id === id)!.cost;
+        assert.ok(cost <= left);
+        left -= cost;
+        vs = vs.map((v) => (v.id === id ? { ...v, cost, redeemed_at: "x" } : v));
+      }
+      assert.equal(left, 0);
+      assert.deepEqual(vs.map((v) => v.cost), first, "el precio no cambia al ir canjeando");
+    }
+  }
 });

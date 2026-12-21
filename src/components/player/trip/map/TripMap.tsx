@@ -1,0 +1,360 @@
+"use client";
+
+import { animate, motion } from "framer-motion";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Tomatitos } from "@/components/mascot/Tomatitos";
+import { Countdown } from "@/components/ui/Countdown";
+import { HandTitle, Paper } from "@/components/ui/primitives";
+import type { StopView, TripState } from "../types";
+import { Chest } from "./Chest";
+import { MapBackdrop } from "./MapBackdrop";
+
+// Pantalla 6 · Mapa de progreso (sección 8.4).
+// Camino a rotulador que serpentea de arriba abajo sobre el plano; paradas en tres tramos
+// (Viernes, Sábado, Domingo); los tomatitos caminan hasta la parada activa.
+
+type Row = { kind: "start" } | { kind: "day"; label: string } | { kind: "stop"; stop: StopView; wiggle: number } | { kind: "chest" };
+
+const rowKey = (r: Exclude<Row, { kind: "day" }>) => (r.kind === "stop" ? `s${r.stop.n}` : r.kind);
+
+// Dónde estaban los tomatitos la última vez que se pintó el mapa (para que caminen).
+let lastSpot: string | null = null;
+
+export const inProgress = (s: StopView) => s.status === "active" || s.status === "unlocked";
+
+function buildRows(stops: StopView[]): Row[] {
+  const rows: Row[] = [{ kind: "start" }];
+  let day = "";
+  stops.forEach((s, i) => {
+    if (s.dayLabel !== day) {
+      day = s.dayLabel;
+      rows.push({ kind: "day", label: day });
+    }
+    rows.push({ kind: "stop", stop: s, wiggle: i % 2 ? 18 : -18 });
+  });
+  rows.push({ kind: "chest" });
+  return rows;
+}
+
+/** Dónde se colocan los tomatitos: en la parada en curso, si no en el cofre (si ya está
+ *  listo), si no en la última superada, si no en la salida. */
+function currentSpot({ stops, chest }: TripState): string {
+  const live = stops.find(inProgress);
+  if (live) return `s${live.n}`;
+  if (chest !== "locked") return "chest";
+  const done = stops.filter((s) => s.status === "completed");
+  return done.length ? `s${done[done.length - 1].n}` : "start";
+}
+
+export function TripMap({
+  state,
+  onOpen,
+  onChest,
+  onTicket,
+  onSuitcase,
+}: {
+  state: TripState;
+  onOpen: (n: number) => void;
+  onChest: () => void;
+  onTicket: () => void;
+  onSuitcase: () => void;
+}) {
+  const stops = state.stops;
+  const rows = buildRows(stops);
+  const waiting = stops.every((s) => s.status === "locked");
+  const target = currentSpot(state);
+  const anyLive = stops.some(inProgress) || state.chest === "ready";
+
+  // Los tomatitos aparecen donde estaban y caminan hasta su sitio nuevo.
+  const [spot, setSpot] = useState(() => lastSpot ?? target);
+  useEffect(() => {
+    lastSpot = target;
+    if (spot === target) return;
+    const t = setTimeout(() => setSpot(target), 500);
+    return () => clearTimeout(t);
+  }, [spot, target]);
+
+  // ── Camino: se mide dónde han quedado los círculos y se traza por ellos ──
+  const box = useRef<HTMLDivElement>(null);
+  const nodes = useRef(new Map<string, HTMLElement>());
+  const [path, setPath] = useState<{ w: number; h: number; done: string; rest: string } | null>(null);
+  // Al entrar, el camino se va dibujando y la pantalla baja despacio con él hasta donde estamos.
+  const [drawSecs, setDrawSecs] = useState(0.9);
+  const intro = useRef(false);
+
+  const nodeRef = useCallback(
+    (key: string) => (el: HTMLElement | null) => {
+      if (el) nodes.current.set(key, el);
+      else nodes.current.delete(key);
+    },
+    [],
+  );
+
+  const keys = rows.flatMap((r) => (r.kind === "day" ? [] : [rowKey(r)]));
+  const keysSig = keys.join(",");
+
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => {
+      const b = el.getBoundingClientRect();
+      const pts = keysSig.split(",").map((k) => {
+        const r = nodes.current.get(k)?.getBoundingClientRect();
+        return r ? { k, x: r.left + r.width / 2 - b.left, y: r.top + r.height / 2 - b.top } : null;
+      });
+      if (pts.some((p) => !p)) return;
+      const ps = pts as { k: string; x: number; y: number }[];
+      const seg = (from: number, to: number) => {
+        if (to <= from) return "";
+        let d = `M ${ps[from].x} ${ps[from].y}`;
+        for (let i = from + 1; i <= to; i++) {
+          const a = ps[i - 1];
+          const c = ps[i];
+          const dy = (c.y - a.y) / 2;
+          d += ` C ${a.x} ${a.y + dy}, ${c.x} ${c.y - dy}, ${c.x} ${c.y}`;
+        }
+        return d;
+      };
+      const at = Math.max(0, ps.findIndex((p) => p.k === target));
+      setPath({ w: b.width, h: b.height, done: seg(0, at), rest: seg(at, ps.length - 1) });
+
+      if (!intro.current) {
+        intro.current = true;
+        const to = Math.max(0, ps[at].y + b.top + window.scrollY - window.innerHeight * 0.55);
+        if (to > 40) {
+          const secs = Math.min(4, Math.max(1.5, to / 220));
+          setDrawSecs(secs);
+          window.scrollTo({ top: 0 });
+          const anim = animate(0, to, {
+            duration: secs,
+            ease: "easeInOut",
+            onUpdate: (y) => window.scrollTo({ top: y }),
+          });
+          // Si ella toca o desliza, se para y manda ella.
+          const stop = () => anim.stop();
+          window.addEventListener("touchstart", stop, { once: true, passive: true });
+          window.addEventListener("wheel", stop, { once: true, passive: true });
+        }
+      }
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [keysSig, target]);
+
+  return (
+    <main className="relative flex min-h-dvh flex-col gap-5 px-4 pt-16 pb-10">
+      <HandTitle className="self-start">Nuestra ruta</HandTitle>
+
+      {/* Hasta el viernes (sección 3.7) */}
+      {waiting && (
+        <Paper tape={2} tilt={-1} className="flex flex-col gap-3">
+          <p className="text-center font-hand text-2xl font-bold">{state.waitingText}</p>
+          <Countdown target={state.revelation.countdown.target} doneText={state.revelation.countdown.done} size="small" />
+          <div className="mt-1 flex justify-center gap-4">
+            <IconButton icon="🎫" label="Billete" onClick={onTicket} />
+            <IconButton icon="🧳" label="Maleta" onClick={onSuitcase} />
+          </div>
+        </Paper>
+      )}
+
+      <div ref={box} className="relative px-1 py-4">
+        <MapBackdrop />
+        <MarginDoodles />
+
+        {path && (
+          <svg aria-hidden className="pointer-events-none absolute inset-0" width={path.w} height={path.h}>
+            <path d={path.rest} fill="none" stroke="#e5432f" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" opacity="0.45" />
+            <motion.path
+              d={path.done}
+              fill="none"
+              stroke="#e5432f"
+              strokeWidth="4"
+              strokeLinecap="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: drawSecs, ease: "easeInOut" }}
+            />
+          </svg>
+        )}
+
+        <div className="relative flex flex-col">
+          {rows.map((row) => {
+            if (row.kind === "day")
+              return (
+                <div key={`d-${row.label}`} className="relative z-10 my-1 flex justify-center">
+                  <span className="-rotate-3 rounded-lg border-2 border-white bg-paper px-3 py-0.5 font-hand text-2xl font-bold text-tomato shadow-md">
+                    {row.label}
+                  </span>
+                </div>
+              );
+
+            const key = rowKey(row);
+            const here = spot === key;
+            return (
+              <div key={key} className="relative grid min-h-28 grid-cols-[1fr_4.5rem_1fr] items-center gap-1">
+                {/* Izquierda: los tomatitos (y, entre paradas, el último texto de enlace) */}
+                <div className="flex min-h-full flex-col items-center justify-center gap-1">
+                  {here && (
+                    <motion.div layoutId="walkers" className="w-24" transition={{ type: "spring", stiffness: 70, damping: 14 }}>
+                      <Tomatitos anim={anyLive ? "bounce" : "idle"} className="w-full" />
+                    </motion.div>
+                  )}
+                  {here && !anyLive && state.lastLink && spot === target && (
+                    <motion.p
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.6 }}
+                      className="relative z-10 rounded-lg bg-paper/90 px-2 py-1 text-center text-sm leading-snug text-ink/55 italic shadow-sm"
+                    >
+                      {state.lastLink}
+                    </motion.p>
+                  )}
+                </div>
+
+                {/* Centro: el círculo de la parada sobre el camino */}
+                {row.kind === "start" ? (
+                  <span ref={nodeRef("start")} className="z-10 mx-auto size-4 rounded-full border-[3px] border-white bg-tomato shadow" />
+                ) : row.kind === "chest" ? (
+                  <ChestNode chest={state.chest} nodeRef={nodeRef("chest")} onOpen={onChest} />
+                ) : (
+                  <div className="z-10 flex justify-center" style={{ transform: `translateX(${row.wiggle}px)` }}>
+                    <StopNode
+                      stop={row.stop}
+                      nodeRef={nodeRef(key)}
+                      onOpen={() => onOpen(row.stop.n)}
+                    />
+                  </div>
+                )}
+
+                {/* Derecha: nombre o «???» */}
+                <div className="z-10 flex flex-col items-start pl-3">
+                  {row.kind === "stop" && <StopLabel stop={row.stop} />}
+                  {row.kind === "chest" && state.chest === "ready" && <HereLabel />}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+/** El cofre del final: cerrado con candado, brillando cuando Miguel lo abre, y abierto para siempre. */
+function ChestNode({
+  chest,
+  nodeRef,
+  onOpen,
+}: {
+  chest: TripState["chest"];
+  nodeRef: (el: HTMLElement | null) => void;
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      ref={nodeRef}
+      type="button"
+      disabled={chest === "locked"}
+      onClick={onOpen}
+      aria-label="Cofre"
+      className="relative z-10 mx-auto grid size-18 place-items-center disabled:cursor-default"
+    >
+      <Chest open={chest === "open"} glow={chest === "ready"} className="w-16 overflow-visible" />
+      {chest === "locked" && <span className="absolute right-0 bottom-0 text-2xl drop-shadow">🔒</span>}
+    </button>
+  );
+}
+
+function StopNode({
+  stop,
+  nodeRef,
+  onOpen,
+}: {
+  stop: StopView;
+  nodeRef: (el: HTMLElement | null) => void;
+  onOpen: () => void;
+}) {
+  const live = inProgress(stop);
+  const done = stop.status === "completed";
+  const tappable = live || done;
+
+  return (
+    <motion.button
+      ref={nodeRef}
+      type="button"
+      disabled={!tappable}
+      onClick={onOpen}
+      animate={live ? { scale: [1, 1.12, 1] } : undefined}
+      transition={live ? { duration: 1.4, repeat: Infinity } : undefined}
+      whileTap={tappable ? { scale: 0.92 } : undefined}
+      aria-label={live ? "¡Aquí!" : done ? stop.name : "???"}
+      className={`relative grid size-16 place-items-center rounded-full border-[3px] text-3xl shadow-md disabled:cursor-default ${
+        done ? "border-leaf bg-white" : live ? "border-white bg-tomato shadow-tomato/40" : "border-white bg-[#cfc6b8]"
+      }`}
+    >
+      <span className={live || done ? "" : "text-2xl grayscale"}>{live || done ? (stop.icon ?? "❓") : "🔒"}</span>
+      {done && (
+        <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full border-2 border-white bg-leaf text-sm font-black text-white">
+          ✓
+        </span>
+      )}
+    </motion.button>
+  );
+}
+
+function HereLabel() {
+  return (
+    <motion.span
+      animate={{ rotate: [-3, 3, -3] }}
+      transition={{ duration: 1.6, repeat: Infinity }}
+      className="font-hand text-3xl font-bold text-tomato"
+    >
+      ¡Aquí!
+    </motion.span>
+  );
+}
+
+function StopLabel({ stop }: { stop: StopView }) {
+  const done = stop.status === "completed";
+  if (inProgress(stop)) return <HereLabel />;
+  if (done)
+    return (
+      <span className="flex flex-col items-start gap-1">
+        <span className="font-hand text-2xl leading-none font-bold text-ink/80">{stop.name}</span>
+        {/* Aquí irá la miniatura polaroid de la foto del reto (paso 6) */}
+      </span>
+    );
+  return <span className="font-hand text-2xl font-bold text-ink/35">???</span>;
+}
+
+function MarginDoodles() {
+  const items: [string, string, string, number][] = [
+    ["☁️", "2%", "4%", -6],
+    ["⭐", "92%", "14%", 12],
+    ["🏍️", "86%", "36%", -8],
+    ["❤️", "4%", "52%", 10],
+    ["☁️", "88%", "62%", 4],
+    ["⭐", "6%", "78%", -10],
+    ["❤️", "90%", "92%", 8],
+  ];
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      {items.map(([icon, left, top, rot], i) => (
+        <span key={i} className="absolute text-xl opacity-40" style={{ left, top, rotate: `${rot}deg` }}>
+          {icon}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function IconButton({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex min-h-14 flex-col items-center rounded-2xl px-4 py-1 active:scale-95">
+      <span className="text-3xl">{icon}</span>
+      <span className="text-xs font-bold text-ink/60">{label}</span>
+    </button>
+  );
+}

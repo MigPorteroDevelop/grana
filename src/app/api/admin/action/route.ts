@@ -4,23 +4,27 @@ import { handleError, json } from "@/lib/api";
 import { isAdminRequest } from "@/lib/auth/admin";
 import {
   activateNext,
+  activateStop,
   giftTomatoes,
-  releaseLetter,
+  release,
   resetAll,
   resetStop,
   setHidden,
   unlockNow,
 } from "@/lib/game/admin";
 import { buildAdminState } from "@/lib/game/admin-state";
+import { releaseChest } from "@/lib/game/closing";
 
 const stopId = z.string().max(40);
 
 const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("activateNext") }),
+  z.object({ action: z.literal("activateStop"), stopId }),
   z.object({ action: z.literal("unlockNow"), stopId }),
   z.object({ action: z.literal("setHidden"), stopId, hidden: z.boolean() }),
   z.object({ action: z.literal("resetStop"), stopId }),
-  z.object({ action: z.literal("releaseLetter") }),
+  z.object({ action: z.literal("release"), stopId }),
+  z.object({ action: z.literal("releaseChest") }),
   z.object({ action: z.literal("gift") }),
   // Doble confirmación en el panel + palabra de seguridad aquí.
   z.object({ action: z.literal("resetAll"), confirm: z.literal("REINICIAR") }),
@@ -32,14 +36,18 @@ async function run(a: AdminAction) {
   switch (a.action) {
     case "activateNext":
       return activateNext();
+    case "activateStop":
+      return activateStop(a.stopId);
     case "unlockNow":
       return unlockNow(a.stopId);
     case "setHidden":
       return setHidden(a.stopId, a.hidden);
     case "resetStop":
       return resetStop(a.stopId);
-    case "releaseLetter":
-      return releaseLetter();
+    case "release":
+      return release(a.stopId);
+    case "releaseChest":
+      return releaseChest();
     case "gift":
       return giftTomatoes();
     case "resetAll":

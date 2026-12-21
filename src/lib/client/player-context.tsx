@@ -73,10 +73,17 @@ export function PlayerProvider({
     const id = setInterval(() => document.visibilityState === "visible" && refresh(), POLL_MS);
     const onVisible = () => document.visibilityState === "visible" && refresh();
     document.addEventListener("visibilitychange", onVisible);
+    // Pegar el enlace (#token) en una pestaña ya abierta no recarga la página: se lee aquí.
+    const onHash = () => {
+      tokenRef.current = readToken();
+      refresh();
+    };
+    window.addEventListener("hashchange", onHash);
     return () => {
       clearTimeout(first);
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("hashchange", onHash);
     };
   }, [refresh]);
 

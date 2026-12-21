@@ -11,7 +11,7 @@ function ruleMatches(
   );
 }
 
-/** Texto de enlace al completar la parada. null si la parada no tiene enlace (epílogo). */
+/** Texto de enlace al completar la parada. null si la parada no tiene enlace. */
 export function pickLink(
   stop: Pick<StopRow, "links">,
   hidden: ReadonlySet<string>,

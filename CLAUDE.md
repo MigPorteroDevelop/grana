@@ -20,7 +20,7 @@ Una web para el móvil con forma de gymkana. Es el regalo de Miguel («tomatito�
 
 - **6 de enero de 2027 (Reyes):** Miguel le da una tarjeta con un **QR** como regalo de Navidad. El QR abre la web y empieza la **Fase 0**: ella descubre jugando que se van de finde a Granada.
 - **8–10 de enero de 2027:** finde romántico en Granada. La web se convierte en una gymkana que Miguel controla desde su móvil: paradas con pistas, palabras clave, retos, fotos y frases escritas por él. Los puntos son «tomatitos» 🍅.
-- **Al final:** epílogo con marcador, tienda de vales, sus respuestas, collage automático descargable y descarga de todas las fotos.
+- **Al final:** un cierre que se abre tras la Alhambra, con marcador, tienda de vales, sus respuestas, collage automático descargable y descarga de todas las fotos.
 - **La idea de fondo:** que el finde sea romántico, divertido y original, sin gastar mucho más dinero, y que Miguel le diga con palabras, a lo largo de todo el finde, lo que siente por ella.
 
 ### Contexto real del finde (para que los textos cuadren)
@@ -29,7 +29,7 @@ Una web para el móvil con forma de gymkana. Es el regalo de Miguel («tomatito�
 - Alojamiento: piso en Granada con vistas a la Alhambra. Llegada el viernes 8 por la tarde.
 - **Viernes 8, 21:00:** cena en **Mi México**, C/ Elvira, 85 (reservada).
 - **Sábado 9, 20:15:** cena en **Carmen El Agua**, Placeta del Aljibe de Trillo, 7, Albaicín (reservada). **Es sorpresa: en la app de ella nunca aparece ni el nombre ni la hora.** Solo aparece en el panel de Miguel. Nada antes de la cena debe insinuar que habrá una cena especial con vistas, salvo los textos definidos para la propia parada de la cena.
-- Domingo 10: mañana tranquila y vuelta a casa.
+- **Domingo 10, 12:00:** visita a la **Alhambra** (reservada, Palacios Nazaríes a hora exacta, hay que llevar los dos el DNI). **Es sorpresa: ella no ve la hora.** Antes, a primera hora, El Bañuelo; después, vuelta a casa.
 - Las únicas horas que se le muestran a ella son la cuenta atrás de la revelación (hasta el viernes 8 a las 16:00) y la hora de Mi México (21:00). **Ninguna parada se desbloquea por hora.**
 
 ---
@@ -46,7 +46,7 @@ Afecta a todo lo que escribe ella para comprobar una respuesta: la pregunta de b
 - Se ignoran los signos de puntuación sueltos (¡ ! ¿ ? . , ; :).
 - Ejemplo: «JAPON», «japón» y « Japon » valen igual.
 - Implementación orientativa: `trim → toLowerCase → normalize('NFD') → quitar diacríticos → quitar puntuación → colapsar espacios`.
-- Si una respuesta válida tiene varias palabras, se acepta también todo junto (*te quiero* = *tequiero*).
+- Si una respuesta válida tiene varias palabras, se acepta también todo junto (*pavo real* = *pavoreal*).
 
 ### 2.2 Desbloqueo de paradas
 
@@ -69,8 +69,8 @@ Afecta a todo lo que escribe ella para comprobar una respuesta: la pregunta de b
 | Bonus tapeo: acierta la tapa a ciegas | +5 🍅 |
 | Regalo de Miguel desde el panel («Regalar +10 🍅») | +10 🍅 cada vez |
 
-- Máximo con todas las paradas activas y todos los bonus, sin contar regalos: 40 + 110 + 15 = **165 🍅**.
-- Los tres vales de la tienda cuestan 30 + 50 + 80 = 160 🍅: si lo hace todo, le llegan justos. Si Miguel oculta paradas, puede compensar con «Regalar +10 🍅».
+- Máximo con todas las paradas activas y todos los bonus, sin contar regalos: 40 + 120 + 15 = **175 🍅**.
+- **Los vales no tienen precio fijo:** el total que haya reunido, sea el que sea, se reparte a partes iguales entre los tres (si no es exacto, el pico va a los últimos). Así siempre puede canjearlos todos y acaba en 0 🍅.
 - Si en la Fase 0 acierta el destino antes de tener todas las letras, se le suman igualmente los puntos de las letras que le faltaban (40 en total).
 - El contador total se ve siempre arriba a la derecha y sube con animación cada vez que gana puntos.
 - Los puntos se calculan y guardan **en el servidor**.
@@ -86,9 +86,9 @@ Tabla completa (se evalúa en el momento de completar la parada, según qué par
 | Al acabar… | Condición | Sale |
 |---|---|---|
 | Apartamento | Tetería no oculta | «Descansa un rato… lo próximo huele a menta.» |
-| Apartamento | Tetería oculta y paseo no oculto | «Cuando se vaya el sol, sal a buscar un paseo con nombre triste…» |
+| Apartamento | Tetería oculta y paseo no oculto | «Cuando se vaya el sol, todavía nos queda un paseo por dar…» |
 | Apartamento | Tetería y paseo ocultos | «Esta noche cambiamos de país sin salir de Granada… ¿a cuál?» |
-| Tetería | Paseo no oculto | «Cuando se vaya el sol, sal a buscar un paseo con nombre triste…» |
+| Tetería | Paseo no oculto | «Cuando se vaya el sol, todavía nos queda un paseo por dar…» |
 | Tetería | Paseo oculto | «Esta noche cambiamos de país sin salir de Granada… ¿a cuál?» |
 | Paseo de los Tristes | Siempre | «Esta noche cambiamos de país sin salir de Granada… ¿a cuál?» |
 | Mi México (cierre del viernes) | Churros no ocultos | «Mañana empieza temprano y dulce… descansa, tomatita 🌙» |
@@ -99,9 +99,9 @@ Tabla completa (se evalúa en el momento de completar la parada, según qué par
 | Carmen de los Mártires | Tapeo oculto | «Te aviso cuando toque la siguiente 😉» |
 | Tapeo | Siempre | «Ahora, lo que nos apetezca… te aviso cuando toque la siguiente 😉» |
 | Atardecer | Siempre | «Ahora toca ponerse guapos… aunque tú ya lo estás. Esta noche hay algo especial 🌙» |
-| Cena (cierre del sábado) | Bañuelo no oculto | «Mañana todavía quedan sorpresas… descansa, tomatita 🌙» |
-| Cena (cierre del sábado) | Bañuelo oculto | «Mañana, la última sorpresa…» |
-| Bañuelo | Siempre | «Ya casi… queda lo último.» |
+| Cena (cierre del sábado) | Siempre (el domingo siempre tiene sorpresa) | «Mañana todavía quedan sorpresas… descansa, tomatita 🌙» |
+| Bañuelo | Siempre | «Ahora toca subir… lo mejor del finde todavía no lo has visto.» |
+| La Alhambra | Siempre | «Ya casi… queda lo último.» |
 
 Notas:
 - Para que el enlace cuadre, Miguel debe ocultar las paradas que no vayan a hacer **antes** de terminar la parada anterior. En el panel se le recuerda con una línea pequeña bajo la parada en curso: «Si vas a saltarte la siguiente, ocúltala antes de que termine esta.»
@@ -114,7 +114,7 @@ Cada parada tiene **una frase escrita por Miguel**, que es el premio. Aparece al
 
 ### 2.6 Pantalla de palabra clave (texto común)
 
-En todas las paradas, salvo el apartamento y el epílogo (que tienen texto propio), la pantalla de palabra clave dice:
+En todas las paradas, salvo el apartamento (que tiene texto propio), la pantalla de palabra clave dice:
 
 > «Cuando lleguemos, pídeme la palabra secreta 🔑»
 
@@ -130,7 +130,7 @@ Hasta que ella acierte el anagrama (o el destino), **no puede aparecer nada que 
 - A partir de la revelación entra todo lo de Granada (pegatinas «Granada 2027», granadas, Alhambra, plano ilustrado…).
 - **Fuera de la web:** el dominio, el `<title>` de la página, el favicon y la vista previa del enlace (Open Graph) no pueden llevar nada de Granada ni de la Alhambra.
 - **Título de la pestaña:** «Un regalo para ti 🎁» hasta la revelación; «La ruta de los tomatitos» desde la revelación. La vista previa del enlace (Open Graph) siempre con el neutro, «Un regalo para ti 🎁», porque se genera una sola vez.
-- **El nombre «La ruta de los tomatitos»** aparece por primera vez en la revelación, como sello arriba del billete («La ruta de los tomatitos 🍅»). A partir de ahí se usa normal (mapa, epílogo, collage). Antes no sale (en el juego de las letras el título es «¿Adónde nos vamos?»).
+- **El nombre «La ruta de los tomatitos»** aparece por primera vez en la revelación, como sello arriba del billete («La ruta de los tomatitos 🍅»). A partir de ahí se usa normal (mapa, cierre, collage). Antes no sale (en el juego de las letras el título es «¿Adónde nos vamos?»).
 - El cliente de ella no recibe ningún dato de Granada antes de la revelación (ni nombres de paradas, ni imágenes del mapa).
 
 ### 2.8 bis Botón de foto libre
@@ -153,7 +153,7 @@ Ella todavía no sabe nada del viaje. Funciona desde que escanea el QR, sin bloq
 - Pregunta: «¿Estás preparada para tu regalo?»
 - Dos botones: «SÍ» y «NO». El «NO» parece desactivado (gris, apagado) a modo de broma, pero se puede pulsar.
 - Si pulsa «NO»: «Pues es lo que hay»
-- Si pulsa «SÍ»: «Hola tomatita… sigamos con el juego 😘» → pasa sola al juego de las letras.
+- Si pulsa «SÍ»: «Excelente decisión bombón… sigamos con el juego 😘» → pasa sola al juego de las letras.
 
 ### 3.2 Juego de las letras
 
@@ -164,23 +164,23 @@ Ella todavía no sabe nada del viaje. Funciona desde que escanea el QR, sin bloq
 - Las pruebas se hacen **en orden**: al superar una, se abre la siguiente.
 - Con las 8 letras, tiene que **ordenarlas** arrastrándolas para formar *ALHAMBRA* (sección 3.3).
 - **Pista:** en las pruebas con respuesta, después de **3 fallos** aparece el botón «💡 Pista».
-- En cualquier momento puede pulsar «¿Ya lo sabes? Adivina el destino» (sección 3.4).
+- Los dos minijuegos (Memory y Atrapa tomatitos) van los primeros para que no se los salte. Una vez superados, en cualquier momento puede pulsar «¿Ya lo sabes? Adivina el destino» (sección 3.4).
 
 **Las 8 pruebas:**
 
 | # | Letra | Tipo | Enunciado | Respuestas válidas | Pista (tras 3 fallos) |
 |---|---|---|---|---|---|
-| 1 | A | ❓ Pregunta sobre vosotros | «¿Cuál es nuestro viaje soñado?» | *Japón* | «Drift y uwu» |
-| 2 | R | 🧩 Acertijo | «Me llevas en la cabeza y no soy sombrero; si te vas al suelo, soy yo quien da la cara.» | *casco*, *el casco*, *un casco* | «Sin mí, ni se te ocurra arrancar la moto» |
-| 3 | L | 🃏 Memory | 12 cartas boca abajo (6 parejas). Se supera al emparejar todas. | — | — |
-| 4 | A | ❓ Pregunta sobre vosotros | «¿Cuál es la marca de tubo de escape que quiero ponerle a la moto?» | *Ixil* | «Si no lo sabes me tienes que hacer la del tucán...» |
-| 5 | B | 🧺 Atrapa tomatitos | «Atrapa 25 tomatitos antes de que se acabe el tiempo 🍅» (minijuego, ver abajo) | — | — |
+| 1 | A | 🃏 Memory | 12 cartas boca abajo (6 parejas). Se supera al emparejar todas. | — | — |
+| 2 | R | 🧺 Atrapa tomatitos | «Atrapa 25 tomatitos antes de que se acabe el tiempo 🍅» (minijuego, ver abajo) | — | — |
+| 3 | L | ❓ Pregunta sobre vosotros | «¿Cuál es nuestro viaje soñado?» | *Japón* | «Drift y uwu» |
+| 4 | A | 🧩 Acertijo | «Me llevas en la cabeza y no soy sombrero; si te vas al suelo, soy yo quien da la cara.» | *casco*, *el casco*, *un casco* | «Sin mí, ni se te ocurra arrancar la moto» |
+| 5 | B | ❓ Pregunta sobre vosotros | «¿Cuál es la marca de tubo de escape que quiero ponerle a la moto?» | *Ixil* | «Si no lo sabes me tienes que hacer la del tucán...» |
 | 6 | A | ❓ Pregunta sobre vosotros | «¿Qué sonido sé hacer con la boca?» | *pájaro*, *semáforo* (las dos valen) | «O vuela o te lleva a tu casa» |
 | 7 | M | 🧩 Acertijo | «Tengo agujas y no sé coser, tengo números y no sé contar.» | *reloj*, *un reloj*, *el reloj* | «Me miras cuando llegas tarde» |
 | 8 | H | 💌 Reto final | Escribir en una frase por qué te quiere. | Cualquier frase de **mínimo 3 palabras** (el botón no se activa antes), para que no pase sin escribirla | — |
 
 - **Memory:** 12 cartas con dorso de tomatito. Al darles la vuelta salen 6 parejas: 🍅 🏍️ ⭐ ❤️ 🌙 🎁.
-- **Atrapa tomatitos (prueba 5):** caen tomatitos 🍅 y alguna zanahoria 🥕. Tiene 25 segundos para atrapar 25 tomatitos tocándolos; cada zanahoria tocada resta 2. Botón «¡Empezar!». Si se acaba el tiempo: «¡Casi! Prueba otra vez 💪» y botón «Otra vez». Sustituye al acertijo del agujero.
+- **Atrapa tomatitos (prueba 2):** caen tomatitos 🍅 y alguna zanahoria 🥕. Tiene 25 segundos para atrapar 25 tomatitos tocándolos; cada zanahoria tocada resta 2. Botón «¡Empezar!». Si se acaba el tiempo: «¡Casi! Prueba otra vez 💪» y botón «Otra vez». Sustituye al acertijo del agujero.
 - La respuesta del reto 8 se guarda y se muestra en el panel de Miguel.
 
 ### 3.3 Anagrama
@@ -190,9 +190,9 @@ Ella todavía no sabe nada del viaje. Funciona desde que escanea el QR, sin bloq
 - **Si las coloca todas y el orden no es *ALHAMBRA*:** las fichas tiemblan y **se quedan donde estaban** (no se desordenan), para que pueda seguir moviéndolas. Texto: «Casi… prueba otro orden 🤔»
 - **Si acierta:** las fichas se iluminan una a una, estalla el confeti y sale en dos partes: arriba, grande, «¡LA ALHAMBRA! 😍» y debajo «Prepárate, que este finde la vas a tener muy cerquita…» → revelación.
 
-### 3.4 Adivina el destino (en cualquier momento)
+### 3.4 Adivina el destino (tras superar los dos minijuegos)
 
-- Botón secundario pequeño: «¿Ya lo sabes? Adivina el destino».
+- Botón secundario pequeño: «¿Ya lo sabes? Adivina el destino». No aparece hasta superar las pruebas 1 y 2.
 - Respuestas válidas: *Alhambra*, *la Alhambra* o *Granada*.
   - Si escribe *Alhambra*: sale el texto de acierto del anagrama (arriba «¡LA ALHAMBRA! 😍», debajo «Prepárate, que este finde la vas a tener muy cerquita…») → revelación.
   - Si escribe *Granada*: va directa a la revelación.
@@ -275,7 +275,7 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 
 ### 4.3 Parada 3 · Paseo de los Tristes (opcional)
 
-- **Pista (al activarse):** «Cuando se vaya el sol, sal a buscar un paseo con nombre triste…»
+- **Pista (al activarse):** «Esta noche bajamos junto al río, a un rincón donde la Alhambra se enciende justo encima de nosotros.»
 - **Palabra clave:** *Darro*
 - **Pantalla:** «Dicen que este paseo se llama así por los entierros que pasaban por aquí hacia el cementerio. Esta noche vamos a cambiarle el nombre.»
 - **Retos:**
@@ -290,7 +290,7 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
   - Respuestas válidas: *México*, *Méjico*.
   - Si falla: «andale andaleeeee yiiihaaaa»
   - Si acierta, se revela: «Mesa reservada en Mi México, calle Elvira · 21:00 🌮»
-  - Si llegan al restaurante sin que la haya acertado, la palabra clave también abre la parada.
+  - La palabra clave no aparece hasta que acierte la pregunta. Si llegan al restaurante sin que la haya acertado, Miguel la abre con «Desbloquear ahora».
 - **Palabra clave al llegar:** *Tequila*
 - **Pantalla:** «Primera cena del finde. Brindemos por todo lo que nos queda por vivir.»
 - **Retos:**
@@ -317,7 +317,7 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 - **Pregunta previa (al despertar, cuando Miguel la activa):** «Buenos días, tomatita. Hoy el desayuno es redondo, se moja y no es una galleta…»
   - Respuestas válidas: *churros*, *churro*, *churros con chocolate*.
   - Si falla: «Frío, frío… piensa en algo que se moja en chocolate»
-  - Si llegan a la churrería sin que la haya acertado, la palabra clave también abre la parada.
+  - La palabra clave no aparece hasta que acierte la pregunta. Si llegan a la churrería sin que la haya acertado, Miguel la abre con «Desbloquear ahora».
 - **Palabra clave al llegar:** *Chocolate*
 - **Pantalla:** «El día de hoy empieza dulce. Como tú.»
 - **Retos:**
@@ -337,7 +337,7 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 - **Pantalla:** «Bienvenida a uno de los rincones más bonitos de Granada. Hoy es nuestro jardín secreto.»
 - **Retos:**
   1. 📷 Caza del pavo real: una foto con un pavo real detrás. Si consigue que abra la cola, **+5 🍅 extra**: ella lo marca con un check, «¡Ha abierto la cola!».
-  2. ✍️ Buscar el lago y escribir juntos en la web un deseo para este 2027. Se guarda y sale en el epílogo.
+  2. ✍️ Buscar el lago y escribir juntos en la web un deseo para este 2027. Se guarda y sale en el cierre.
 - **Frase de Miguel:** «Mi deseo para este año ya lo tengo delante: seguir sumando días como este contigo.»
 - **Puntos:** +10 🍅 (+5 de bonus)
 
@@ -361,7 +361,7 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 - **Pantalla:** «Desde aquí se ve toda Granada… pero yo voy a estar mirando a otro sitio.»
 - **Retos:**
   1. 📷 Una foto de los dos a contraluz con el atardecer.
-  2. ✍️ Escribir una cosa que quiera hacer contigo antes de que acabe 2027. Se guarda y le vuelve a salir en el epílogo.
+  2. ✍️ Escribir una cosa que quiera hacer contigo antes de que acabe 2027. Se guarda y le vuelve a salir en el cierre.
 - **Frase de Miguel:** «Cada atardecer que veo contigo me parece el más bonito, y luego llega el siguiente y lo supera.»
 - **Puntos:** +10 🍅
 
@@ -405,7 +405,9 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 | # | Parada | Tipo | Palabra clave |
 |---|---|---|---|
 | 1 | El Bañuelo (baños árabes, Carrera del Darro) | Opcional | *Estrellas* |
-| 2 | Epílogo | **Fija** | *Te quiero* (la dice ella) |
+| 2 | La Alhambra (12:00) | **Fija** | *Leones* |
+
+La Alhambra es la última parada. Al terminarla se abre el cierre (6.3), que no es una parada.
 
 ### 6.1 Parada 1 · El Bañuelo (opcional)
 
@@ -418,28 +420,59 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 - **Frase de Miguel:** «Ni todas las estrellas juntas me iluminan tanto como tu sonrisa»
 - **Puntos:** +10 🍅
 
-### 6.2 Parada 2 · Epílogo (fija)
+### 6.2 Parada 2 · La Alhambra (fija)
 
-- **Cuándo:** Miguel lo activa al final, cuando ya vuelven o en el coche.
-- **Palabra clave:** esta vez **la dice ella**. Texto propio de la pantalla de palabra clave:
-  > «Esta vez la palabra secreta no te la doy yo… me la tienes que decir tú, en voz alta, y luego escribirla aquí 😏»
-  - Respuestas válidas: *te quiero*, *te amo*.
-  - Pista tras 3 fallos: «Dos palabras que me encanta oírte decir»
-- **Pantalla:**
-  - «Fin de la ruta de los tomatitos 🍅»
-  - «Granada, 8–10 de enero de 2027»
-- **Contenido, en este orden:**
-  1. **Marcador final:** el total de tomatitos con un **rótulo único**, siempre el mismo sea cual sea la puntuación: «¡Tomatita legendaria! 🏆»
-  2. **Tienda de tomatitos:** canjear un vale **gasta** sus tomatitos. Puede canjear varios mientras le lleguen.
-     - 30 🍅: un masaje
-     - 50 🍅: ella elige peli y cena una noche
-     - 80 🍅: una ruta en moto donde ella diga
-     - Botón «Canjear» en cada vale. Si no le llegan los puntos, el botón sale desactivado. Al canjear, el contador baja con animación, el vale se marca con un sello rojo «Canjeado» y aparece en el panel de Miguel.
-  3. **Sus respuestas del finde:** dos pósits, «Nuestro deseo para 2027» (el del lago, 5.2) y «Lo que quiero hacer contigo antes de que acabe el año» (el del atardecer, 5.4). Si una de esas paradas se ocultó, su pósit no aparece. Si se ocultaron las dos, la sección entera no aparece.
-  4. **El collage** (sección 10), con el botón grande «Descargar collage 📥».
-  5. Botón secundario, más discreto: «Descargar todas las fotos 📁» (sección 10.3).
-  6. **Mensaje final de Miguel:**
-     > «Y así termina la ruta de los tomatitos… pero no lo nuestro. Esto ha sido solo el primer capítulo de 2027. Gracias por jugar conmigo, por reírte conmigo y por ser tú. Te quiero 🍅»
+- **Reservada a las 12:00.** Ella **no ve la hora** (es sorpresa). En el panel, la tarjeta lleva esta nota fija: «Alhambra 12:00. La entrada a los Palacios Nazaríes es a hora exacta. Llevad los dos el DNI. Al acabar, buscad un rincón tranquilo y abre el cofre.» Lo del DNI se lo dice Miguel sin dar pistas (por ejemplo, «llévate el DNI por si acaso»).
+- **Pista (al activarse):** «Hoy no la vamos a mirar desde lejos. Hoy vamos a entrar.»
+- **Adivina el sitio (opcional para ella):** «¿Adónde crees que vamos?» con campo y el enlace «Ya lo veré al llegar».
+  - Respuestas válidas: *Alhambra*, *la Alhambra*
+  - Si acierta: «¡Premio! La primera vez que entro, y es a tu lado 😍»
+  - Si falla: «Frío, frío… llevas todo el finde mirándola»
+- **Palabra clave:** *Leones*
+- **Pantalla:** «Llevamos todo el finde mirándola desde fuera… hoy es nuestra 🏰»
+- **Reto:** 📷 «Una foto de los dos en tu rincón favorito de la Alhambra 📷»
+- **Frase de Miguel:** «Te he traído a ver el sitio más bonito de Granada, y aun así no es la mitad de bonito de lo que eres tú.»
+- **Puntos:** +10 🍅
+- **Nombre corto** (mapa y collage): «La Alhambra».
+
+### 6.3 El cierre (no es una parada)
+
+Se abre al terminar la Alhambra, cuando Miguel pulsa «Abrir el cofre 🎁» en su panel. No tiene palabra clave. Cada paso es una pantalla y se avanza con su botón.
+
+0. Tras completar la Alhambra, ella ve su frase y el enlace «Ya casi… queda lo último.». Espera a que Miguel abra el cofre.
+1. **El cofre** (cuando Miguel lo abre, le llega al instante):
+   - Texto: «Tengo una última cosa para ti… 🎁»
+   - Botón: «Abrir el cofre ✨». Al pulsarlo, el cofre se abre y salen disparados tomatitos, corazones y estrellas; los tomatitos aparecen con medalla.
+2. **Marcador:**
+   - «Fin de la ruta de los tomatitos 🍅»
+   - «Granada, 8–10 de enero de 2027»
+   - Contador de 0 al total ganado (no baja aunque luego canjee vales), con el rótulo único «¡Tomatita legendaria! 🏆»
+   - Botón: «Ver mis premios 🎁»
+3. **Tienda:**
+   - Título: «La tienda de los tomatitos»
+   - Texto: «Canjea tus tomatitos por lo que quieras… te los debo 😏»
+   - Vales: un masaje · ella elige peli y cena una noche · una ruta en moto donde ella diga. Cada uno cuesta un tercio de lo que haya reunido (sección 2.3)
+   - Botón «Canjear» en cada vale; canjear **gasta** sus tomatitos y siempre le llegan para los tres. Al canjear, el contador baja con animación, el vale se marca con un sello rojo «Canjeado» y aparece en el panel de Miguel.
+   - Botón: «Seguir ➜»
+   - **Icono 🎟️:** una vez vista la tienda por primera vez, sale siempre arriba, al lado del contador de tomatitos, aunque no haya canjeado nada. Abre la tienda para canjear los que queden (con los tres canjeados se titula «Mis vales») y, desde el primer canje, el botón «Guardar mis vales 📥», que los guarda en una imagen (en el móvil con el menú de compartir: galería, correo, WhatsApp…).
+4. **La pregunta** (en su propia pantalla; no es un reto de la Alhambra, para que la parada no se quede a medias):
+   - Texto: «Escribe qué es lo que más te ha gustado del finde ✍️», con campo de libreta y botón «Guardar». Solo sale la primera vez.
+5. **Sus respuestas:**
+   - Título: «Lo que me has dicho este finde»
+   - Pósits: «Nuestro deseo para 2027» (Carmen de los Mártires, 5.2), «Lo que quiero hacer contigo antes de que acabe el año» (atardecer, 5.4) y «Lo que más me ha gustado del finde» (la pregunta anterior). Si una parada se ocultó, su pósit no aparece.
+   - Botón: «Seguir ➜»
+6. **Collage:** se monta animado (sección 10), con «Descargar collage 📥» y el secundario «Descargar todas las fotos 📁» (sección 10.3). Botón: «Una última cosa… ➜»
+7. **Mensaje final de Miguel:** aparece escribiéndose poco a poco, en letra manuscrita (Caveat), con firma 🍅:
+
+   > «Y así termina la ruta de los tomatitos… pero no lo nuestro.
+   >
+   > Hace un rato estábamos dentro del sitio que llevamos todo el finde mirando desde fuera, y he pensado que contigo me pasa igual: cada día te conozco un poco más por dentro, y cada día me gustas más.
+   >
+   > Esto ha sido solo el primer capítulo de 2027. Gracias por jugar conmigo, por reírte conmigo y por ser tú.
+   >
+   > Te quiero, tomatita 🍅»
+
+   Al terminar: los tomatitos abrazados y confeti suave.
 
 ---
 
@@ -448,10 +481,11 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 | Fase | Dónde | Respuestas válidas | Palabra clave |
 |---|---|---|---|
 | 0 | Bloqueo | botón «SÍ» | — |
-| 0 | Prueba 1 | *Japón* | — |
-| 0 | Prueba 2 | *casco* / *el casco* / *un casco* | — |
-| 0 | Prueba 4 | *Ixil* | — |
-| 0 | Prueba 5 | minijuego «Atrapa tomatitos» | — |
+| 0 | Prueba 1 | minijuego Memory | — |
+| 0 | Prueba 2 | minijuego «Atrapa tomatitos» | — |
+| 0 | Prueba 3 | *Japón* | — |
+| 0 | Prueba 4 | *casco* / *el casco* / *un casco* | — |
+| 0 | Prueba 5 | *Ixil* | — |
 | 0 | Prueba 6 | *pájaro* / *semáforo* | — |
 | 0 | Prueba 7 | *reloj* / *un reloj* / *el reloj* | — |
 | 0 | Prueba 8 | cualquier texto | — |
@@ -467,7 +501,7 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 | 2 | San Miguel Alto | — | *Atardecer* |
 | 2 | Cena sorpresa | — | *Tomatitos* |
 | 3 | El Bañuelo | — | *Estrellas* |
-| 3 | Epílogo | — | *Te quiero* / *Te amo* (la dice ella) |
+| 3 | La Alhambra | (adivinar, opcional) *Alhambra* / *la Alhambra* | *Leones* |
 
 ---
 
@@ -484,7 +518,7 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
   - Tierra/terracota: guiños a Granada y la Alhambra (solo después de la revelación).
 - **Tipografía (Google Fonts):** **Caveat** como manuscrita, para títulos y frases de Miguel (que parezca «su letra»), y **Nunito** como redonda y legible para el resto.
 - **Mascota:** dos tomatitos dibujados en SVG (él y ella), cogidos de la mano. Aparecen celebrando en cada parada superada y cambian de pose según la pantalla: asomando, con gafas de sol y maleta, con medalla…
-- **Ilustraciones de cabecera de cada parada:** un piso con ventana para el apartamento, una tetera, un farol junto al río para el Paseo de los Tristes, un sombrero o un taco para Mi México, un churro con su taza, un pavo real, una caña con tapa, un sol poniéndose, una copa de vino para la cena, el techo de estrellas del Bañuelo y un cofre para el epílogo.
+- **Ilustraciones de cabecera de cada parada:** un piso con ventana para el apartamento, una tetera, un farol junto al río para el Paseo de los Tristes, un sombrero o un taco para Mi México, un churro con su taza, un pavo real, una caña con tapa, un sol poniéndose, una copa de vino para la cena, el techo de estrellas del Bañuelo, la fuente del Patio de los Leones bajo un arco nazarí para la Alhambra (icono del mapa: un arco nazarí) y un cofre para el cierre.
 - **Formato:** solo móvil, vertical. En escritorio basta con centrarla a ancho de móvil.
 - Respetar siempre la regla de la sección 2.8 (nada de Granada antes de la revelación).
 
@@ -515,13 +549,13 @@ Sale **solo la primera vez que abre la web cada día** (se guarda en localStorag
 5. **Dos botones:** «SÍ» rojo tomate y grande; «NO» gris y apagado, como desactivado (pero pulsable).
 6. **Adornos:** corazones y estrellitas flotando alrededor del regalo, y dos pegatinas más en las esquinas: **un regalo y un lazo**. Nada de motos en esta pantalla (ni pegatinas ni iconos flotantes) y nada de granadas.
 - **Si pulsa «NO»:** el candado tiembla, los tomatitos niegan con la cabeza y sale «Pues es lo que hay».
-- **Si acierta:** el candado se abre, el lazo se desata, salta confeti de corazones, los tomatitos se abrazan y sale «Hola tomatita… sigamos con el juego 😘». Pasa sola a la pantalla de las letras.
+- **Si acierta:** el candado se abre, el lazo se desata, salta confeti de corazones, los tomatitos se abrazan y sale «Excelente decisión bombón… sigamos con el juego 😘». Pasa sola a la pantalla de las letras.
 
 #### Pantalla 2 · Juego de las letras y anagrama
 1. **Cabecera:** «¿Adónde nos vamos?» en manuscrita roja, con una pegatina de avión de papel ✈️ en la esquina.
 2. **Las 8 casillas:** fila de 8 fichas tipo Scrabble con borde de madera. Las vacías llevan «?» y las conseguidas muestran su letra con un brillo. En pantallas estrechas, que quepan en una fila (fichas más pequeñas) o en dos filas de 4.
 3. **Las 8 pruebas:** tarjetas de papel en cuadrícula de 2 columnas, cada una con su icono y número (❓ pregunta, 🧩 acertijo, 🃏 memory, 🧺 atrapa tomatitos, 💌 reto final). Estados: bloqueada (candado), abierta (la que toca) o superada (check verde y su letra).
-4. **Botón secundario** pequeño: «¿Ya lo sabes? Adivina el destino».
+4. **Botón secundario** pequeño: «¿Ya lo sabes? Adivina el destino» (solo tras superar los dos minijuegos).
 - **Al abrir una prueba:** tarjeta grande encima con la pregunta, el campo de respuesta y el botón «Comprobar».
   - Si falla: la tarjeta tiembla. A los 3 fallos aparece «💡 Pista».
   - Si acierta: la letra sale volando de la tarjeta hasta su casilla, el contador suma +5 🍅 y los tomatitos aplauden.
@@ -554,14 +588,14 @@ Sale **solo la primera vez que abre la web cada día** (se guarda en localStorag
 
 #### Pantalla 5 · Parada tipo (plantilla para todas)
 Cada parada pasa por 4 estados en la misma pantalla:
-1. **Pista** (cuando Miguel la activa): cabecera con la ilustración y el número de la parada («Parada 2 · Viernes»); la pista en tarjeta de papel con washi tape y letra manuscrita. Según la parada, debajo puede haber:
+1. **Pista** (cuando Miguel la activa): cabecera con la ilustración (o «❓» hasta que el sitio esté revelado, como en el mapa) y el número de la parada («Parada 2 · Viernes»); la pista en tarjeta de papel con washi tape y letra manuscrita. Según la parada, debajo puede haber:
    - Una **pregunta previa** (Mi México, churros): campo y botón «Comprobar».
-   - Un **adivina el sitio** opcional (tetería, Mártires): campo, botón «Comprobar» y el enlace «Ya lo veré al llegar».
+   - Un **adivina el sitio** opcional (tetería, Mártires): campo, botón «Comprobar» y el enlace «Ya lo veré al llegar». La palabra clave no aparece hasta que lo acierte o pulse «Ya lo veré al llegar».
    - Las paradas sin pista (el piso) empiezan directamente en el estado 2.
-2. **Palabra clave:** candado grande dibujado con el texto común «Cuando lleguemos, pídeme la palabra secreta 🔑» (o el texto propio del piso o del epílogo), campo y botón «Desbloquear». Si acierta, el candado se abre con chispas.
+2. **Palabra clave:** candado grande dibujado con el texto común «Cuando lleguemos, pídeme la palabra secreta 🔑» (o el texto propio del piso), campo y botón «Desbloquear». Si acierta, el candado se abre con chispas.
 3. **Pantalla y reto:** el texto de bienvenida en manuscrita y los retos como tarjetas de misión con icono:
    - 📷 Foto: botón «Subir foto»; la foto queda en un marco polaroid ladeado.
-   - ✍️ Escribir: campo de texto con fondo de libreta.
+   - ✍️ Escribir: campo de texto con fondo de libreta y botón «Guardar».
    - 🎮 Otros (piedra, papel o tijera; tapa a ciegas; pavo real con la cola abierta): botones grandes.
    - Al completar todos los retos se activa «Reclamar premio 🎁».
 4. **Premio:** un sobre que se abre con animación y deja ver la frase de Miguel en manuscrita, firmada con 🍅. El contador sube (+10) con animación y los tomatitos bailan. Debajo, el texto de enlace (sección 2.4) en gris y cursiva. Botón «Volver al mapa».
@@ -573,22 +607,24 @@ Cada parada pasa por 4 estados en la misma pantalla:
 2. **El mapa:** un camino dibujado a rotulador que serpentea de arriba abajo sobre un plano de Granada ilustrado y simplificado (Alhambra, río y colinas). Solo existe después de la revelación.
 3. **Paradas sobre el camino**, en tres tramos con etiqueta en pegatina: «Viernes», «Sábado», «Domingo». Estados:
    - **Bloqueada:** círculo gris con candado y «???» (sin nombre, para no destripar).
-   - **Activa:** círculo rojo que late suavemente, con «¡Aquí!» y el icono de la parada. Al tocarlo se abre.
+   - **Activa:** círculo rojo que late suavemente, con «¡Aquí!» y el icono de la parada (o «❓» mientras no haya acertado la pregunta previa o el adivina el sitio ni metido la palabra clave, para no destripar el sitio). Al tocarlo se abre.
    - **Superada:** check verde, icono a color y una miniatura polaroid de la foto del reto al lado.
    - **Oculta desde el panel:** no aparece y el camino se une sin hueco.
+   - **Opcional saltada** (sigue pendiente pero ya se ha llegado a una parada posterior): tampoco aparece, el camino se une sin hueco.
 4. **Los tomatitos** caminan cogidos de la mano y se colocan en la parada activa. Al superar una, avanzan por el camino hasta la siguiente. Debajo de ellos, el último texto de enlace.
-5. **Al final del camino:** un cofre cerrado con «Epílogo», que brilla cuando se activa.
+5. **Al final del camino**, justo después de la Alhambra: un cofre cerrado con candado, sin rótulo. Brilla cuando Miguel pulsa «Abrir el cofre 🎁». Una vez abierto se queda abierto, y al tocarlo ella vuelve al cierre cuando quiera, pero sin marcador ni tienda (está en el icono 🎟️): va directa a la pregunta o, si ya la contestó, a sus respuestas, el collage y el mensaje.
 6. **Adornos:** nubes, estrellas, pequeñas motos y corazones dibujados en los márgenes.
 - **Hasta el viernes:** además, lo de la sección 3.7 (texto, cuenta atrás pequeña e iconos del billete y la maleta).
 
-#### Pantalla 7 · Epílogo
-- **Entrada:** el cofre del final del mapa se abre y salen disparados tomatitos, corazones y estrellas. Los tomatitos aparecen con una medalla al cuello.
+#### Pantalla 7 · El cierre
+Siete pasos, uno por pantalla (tras la tienda va la pregunta), con los textos y botones de la sección 6.3.
+- **Entrada:** al pulsar «Abrir el cofre ✨», el cofre se abre y salen disparados tomatitos, corazones y estrellas. Los tomatitos aparecen con una medalla al cuello.
 1. **Cabecera:** «Fin de la ruta de los tomatitos 🍅» y debajo «Granada, 8–10 de enero de 2027», con una pegatina de sello «Misión cumplida».
 2. **Marcador final:** número grande de 🍅 que cuenta desde 0 hasta el total, con el rótulo «¡Tomatita legendaria! 🏆».
 3. **Tienda:** 3 tarjetas tipo vale con borde troquelado, cada una con su precio y el botón «Canjear». Al canjear, el contador baja y sale el sello rojo «Canjeado».
-4. **Sus respuestas:** pósits con washi tape (sección 6.2).
+4. **Sus respuestas:** pósits con washi tape (sección 6.3).
 5. **El collage:** se monta animado, con las fotos cayendo una a una en polaroids ladeadas y el título «La ruta de los tomatitos · Granada 2027». Botón grande «Descargar collage 📥» y, debajo, el secundario «Descargar todas las fotos 📁».
-6. **Mensaje final de Miguel** en manuscrita, firmado.
+6. **Mensaje final de Miguel** en manuscrita, escribiéndose poco a poco, firmado. Después, los tomatitos abrazados y confeti suave.
 
 #### Pantalla 8 · Panel de control de Miguel
 Más sobrio y funcional, pero con la misma paleta para que no desentone. Pensado para usarlo con una mano desde el móvil, en la calle.
@@ -606,7 +642,9 @@ Más sobrio y funcional, pero con la misma paleta para que no desentone. Pensado
    - Interruptor 🟢 Activa / ⚪ Oculta (solo en las opcionales)
    - Estado: pendiente, en curso o superada
    - Botón «Desbloquear ahora» (sin palabra clave, por si a ella se le atasca)
+   - Botón «Activar esta» (en las pendientes), para saltar directamente a esa parada
    - Botón «Reiniciar parada», por si algo se tuerce
+   - En la Alhambra: la nota fija «Alhambra 12:00. La entrada a los Palacios Nazaríes es a hora exacta. Llevad los dos el DNI. Al acabar, buscad un rincón tranquilo y abre el cofre.», el texto del mensaje final y, cuando la parada está superada, el botón **«Abrir el cofre 🎁»**
    - En la cena del sábado: el nombre real del restaurante (Carmen El Agua, 20:15), que ella nunca ve, el botón **«Abrir carta 💌»** y esta nota fija: «Menú degustación sorpresa + rosa. Pide que saquen la rosa con el postre y pulsa "Abrir carta" en ese momento.»
    - En la Fase 0: en qué prueba va, sus fallos y las respuestas válidas de cada prueba
 4. **Sus respuestas:** todo lo que ha escrito (el reto 8 de las letras, el té más raro, el nombre nuevo del paseo, lo que pediría en Japón, la tapa a ciegas, el deseo 2027, lo de antes de que acabe el año, el número de estrellas…), según vaya llegando.
@@ -622,14 +660,15 @@ Más sobrio y funcional, pero con la misma paleta para que no desentone. Pensado
 - Estados posibles de cada parada: `hidden` (oculta), `locked` (bloqueada, visible con candado), `active` (pista visible, esperando pregunta previa o palabra clave), `unlocked` (palabra clave correcta, retos en curso), `completed` (premio reclamado).
 - **Estado inicial:** todas las paradas de las Fases 1–3 en `locked`.
 - «Activar siguiente» pone en `active` la siguiente parada no oculta en el orden de la ruta.
+- «Activar esta» pone en `active` esa parada concreta. Al activar o desbloquear una parada, las opcionales anteriores que sigan sin empezar se ocultan solas (no se quedan «???» en el mapa). Si hay una opcional en curso (aunque esté a medias), también se oculta sola, con confirmación en el panel; si la que está en curso es fija, no se puede saltar.
 - «Desbloquear ahora» la pasa directamente a `unlocked`, saltándose la pregunta previa y la palabra clave.
 - «Reiniciar parada» la devuelve a `active`, borra sus respuestas y sus fotos de reto (pidiendo confirmación) y resta sus puntos.
-- Ocultar una parada que ya está `completed` no se permite.
+- Ocultar una parada que ya está `completed` no se permite. Una opcional a medias (`unlocked`) sí se puede ocultar: se borran sus respuestas y puntos, y sus fotos pasan a libres.
 - Las paradas **fijas** no tienen interruptor de ocultar.
 - Puede haber como mucho **una parada `active` o `unlocked` a la vez**.
-- La palabra clave correcta también abre una parada con pregunta previa no acertada (pasa de `active` a `unlocked`).
+- Con pregunta previa o adivina el sitio, ella no ve la palabra clave hasta acertarla (o pulsar «Ya lo veré al llegar» en el adivina el sitio). Si se atasca, Miguel usa «Desbloquear ahora».
 - La cena pasa a `completed` cuando ella abre la carta (después de que Miguel pulse «Abrir carta 💌»).
-- El epílogo solo se activa a mano desde el panel.
+- El cierre no es una parada: se abre a mano desde el panel con «Abrir el cofre 🎁», solo cuando la Alhambra está `completed`. Si se reinicia la Alhambra, el cofre se vuelve a cerrar.
 
 ---
 
@@ -661,7 +700,7 @@ Más sobrio y funcional, pero con la misma paleta para que no desentone. Pensado
 
 ### 10.3 Descargar todas las fotos por separado
 
-- Botón «Descargar todas las fotos 📁» en el epílogo (secundario, debajo del collage) y en el panel de Miguel.
+- Botón «Descargar todas las fotos 📁» en el cierre (secundario, debajo del collage) y en el panel de Miguel.
 - **En el móvil: NO zip.** Se abre el menú nativo de compartir con todas las fotos a la vez (`navigator.share({ files })`, comprobando antes con `navigator.canShare`), para pulsar «Guardar imágenes» y que vayan directas a la galería (iPhone y Android). Si el móvil no lo permite, se descargan **una a una automáticamente**.
 - **En el ordenador:** un `.zip` con todas (JSZip).
 - La web detecta sola desde dónde se abre; el botón es el mismo.
@@ -698,7 +737,7 @@ Más sobrio y funcional, pero con la misma paleta para que no desentone. Pensado
 | `answers` | Lo que escribe ella en cada reto (parada, reto, texto y fecha), incluidos el reto 8 de las letras y los resultados de los minijuegos. |
 | `photos` | Ruta en Storage del original, la miniatura y la versión media; parada asociada o «libre»; tipo; fecha y hora. |
 | `game` | Estado global: tomatitos totales, progreso de la Fase 0 (bloqueo superado, pruebas superadas, letras conseguidas, fallos por prueba, destino acertado, maleta) y última visita. |
-| `vouchers` | Vales de la tienda (coste, texto) y si están canjeados, con su fecha. |
+| `vouchers` | Vales de la tienda (texto, lo que pagó por él) y si están canjeados, con su fecha. |
 
 Respuestas, palabras clave, frases y la carta viven en `stops`, que **solo lee el servidor**. Las pruebas de la Fase 0 pueden ir en `stops` (fase 0) o en una tabla `phase0_challenges` con la misma idea.
 
@@ -739,7 +778,7 @@ Respuestas, palabras clave, frases y la carta viven en `stops`, que **solo lee e
 4. **Fase 0:** bloqueo, juego de las letras (con memory), anagrama, adivina el destino, revelación con cuenta atrás, maleta y espera hasta el viernes.
 5. **Mapa de progreso y plantilla de parada.**
 6. **Fotos:** subida, botón 📷, miniaturas, collage y descargas.
-7. **Epílogo y tienda de tomatitos.**
+7. **El cierre y la tienda de tomatitos.**
 8. **Intro animada, adornos y pulido final.**
 9. **Despliegue en Vercel** con el dominio de Miguel y **generación del QR** (que apunte a la URL con el token; en alta resolución, para imprimirlo en una tarjeta).
 

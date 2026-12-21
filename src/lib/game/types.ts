@@ -5,7 +5,7 @@ export type StopStatus = "hidden" | "locked" | "active" | "unlocked" | "complete
 export const STOP_IDS = {
   firstFriday: "piso",
   dinner: "cena",
-  epilogue: "epilogo",
+  last: "alhambra", // al superarla, Miguel puede abrir el cofre del cierre
 } as const;
 
 export type ChallengeDef = {
@@ -16,7 +16,7 @@ export type ChallengeDef = {
   options?: { value: string; label: string }[];
   bonusValue?: string; // valor que da el bonus de la parada
   central?: boolean; // foto central del collage (cena)
-  epilogue?: "deseo" | "antes"; // pósit del epílogo
+  epilogue?: "deseo" | "antes"; // pósit del cierre
   requires?: string; // reto que tiene que estar hecho antes
   inputMode?: "numeric" | "text";
 };
@@ -169,13 +169,26 @@ export type Content = {
     guess_skip: string;
     panel_reminder: string;
   };
+  // El cierre (sección 6.3)
   epilogue: {
+    chest_text: string;
+    chest_button: string;
+    title: string;
+    subtitle: string;
     score_label: string;
+    score_button: string;
+    shop_title: string;
+    shop_text: string;
+    next_button: string;
+    question: string;
+    answers_title: string;
     postit_deseo: string;
     postit_antes: string;
+    postit_gustado: string;
     collage_title: string;
     collage_button: string;
     photos_button: string;
+    collage_next: string;
     final_message: string;
   };
   collage: { title: string; subtitle: string; signature: string };

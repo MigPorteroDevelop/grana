@@ -58,9 +58,11 @@ export function LettersScreen({ state }: { state: LettersState }) {
         <Tomatitos key={celebrate} anim={celebrate ? "clap" : "idle"} mood={celebrate ? "love" : "happy"} className="w-full" />
       </div>
 
-      <Button variant="link" className="self-center" onClick={() => setDestOpen(true)}>
-        {letters.destinationButton}
-      </Button>
+      {letters.destinationButton && (
+        <Button variant="link" className="self-center" onClick={() => setDestOpen(true)}>
+          {letters.destinationButton}
+        </Button>
+      )}
 
       <Sheet open={!!open} onClose={() => setOpenId(null)}>
         {open &&
@@ -73,9 +75,11 @@ export function LettersScreen({ state }: { state: LettersState }) {
           ))}
       </Sheet>
 
-      <Sheet open={destOpen} onClose={() => setDestOpen(false)}>
-        <DestinationSheet title={letters.destinationButton} />
-      </Sheet>
+      {letters.destinationButton && (
+        <Sheet open={destOpen} onClose={() => setDestOpen(false)}>
+          <DestinationSheet title={letters.destinationButton} />
+        </Sheet>
+      )}
     </main>
   );
 }

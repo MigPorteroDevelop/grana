@@ -13,7 +13,7 @@ insert into content (key, value) values
   "no": "NO",
   "answers": ["sí"],
   "fail": "Pues es lo que hay",
-  "success": "Hola tomatita… sigamos con el juego 😘"
+  "success": "Excelente decisión bombón… sigamos con el juego 😘"
 }$j$::jsonb),
 
 ('letters', $j${
@@ -101,13 +101,25 @@ insert into content (key, value) values
 }$j$::jsonb),
 
 ('epilogue', $j${
+  "chest_text": "Tengo una última cosa para ti… 🎁",
+  "chest_button": "Abrir el cofre ✨",
+  "title": "Fin de la ruta de los tomatitos 🍅",
+  "subtitle": "Granada, 8–10 de enero de 2027",
   "score_label": "¡Tomatita legendaria! 🏆",
+  "score_button": "Ver mis premios 🎁",
+  "shop_title": "La tienda de los tomatitos",
+  "shop_text": "Canjea tus tomatitos por lo que quieras… te los debo 😏",
+  "next_button": "Seguir ➜",
+  "question": "Escribe qué es lo que más te ha gustado del finde ✍️",
+  "answers_title": "Lo que me has dicho este finde",
   "postit_deseo": "Nuestro deseo para 2027",
   "postit_antes": "Lo que quiero hacer contigo antes de que acabe el año",
+  "postit_gustado": "Lo que más me ha gustado del finde",
   "collage_title": "La ruta de los tomatitos · Granada 2027",
   "collage_button": "Descargar collage 📥",
   "photos_button": "Descargar todas las fotos 📁",
-  "final_message": "Y así termina la ruta de los tomatitos… pero no lo nuestro. Esto ha sido solo el primer capítulo de 2027. Gracias por jugar conmigo, por reírte conmigo y por ser tú. Te quiero 🍅"
+  "collage_next": "Una última cosa… ➜",
+  "final_message": "Y así termina la ruta de los tomatitos… pero no lo nuestro.\n\nHace un rato estábamos dentro del sitio que llevamos todo el finde mirando desde fuera, y he pensado que contigo me pasa igual: cada día te conozco un poco más por dentro, y cada día me gustas más.\n\nEsto ha sido solo el primer capítulo de 2027. Gracias por jugar conmigo, por reírte conmigo y por ser tú.\n\nTe quiero, tomatita 🍅"
 }$j$::jsonb),
 
 ('collage', $j${
@@ -121,17 +133,17 @@ on conflict (key) do update set value = excluded.value;
 -- ───────────────────────── Fase 0 · las 8 pruebas ─────────────────────────
 
 insert into phase0_challenges (id, letter, kind, icon, prompt, answers, accept_any, hint) values
-(1, 'A', 'question', '❓', $$¿Cuál es nuestro viaje soñado?$$,
-   array['japón'], false, $$Drift y uwu$$),
-(2, 'R', 'riddle',   '🧩', $$Me llevas en la cabeza y no soy sombrero; si te vas al suelo, soy yo quien da la cara.$$,
-   array['casco', 'el casco', 'un casco'], false, $$Sin mí, ni se te ocurra arrancar la moto$$),
-(3, 'L', 'memory',   '🃏', null,
+(1, 'A', 'memory',   '🃏', null,
    '{}', false, null),
-(4, 'A', 'question', '❓', $$¿Cuál es la marca de tubo de escape que quiero ponerle a la moto?$$,
-   array['ixil'], false, $$Si no lo sabes me tienes que hacer la del tucán...$$),
 -- Minijuego «Atrapa tomatitos» (sustituye al acertijo del agujero). Configuración en content.catch_game.
-(5, 'B', 'catch',    '🧺', $$Atrapa 25 tomatitos antes de que se acabe el tiempo 🍅$$,
+(2, 'R', 'catch',    '🧺', $$Atrapa 25 tomatitos antes de que se acabe el tiempo 🍅$$,
    '{}', false, null),
+(3, 'L', 'question', '❓', $$¿Cuál es nuestro viaje soñado?$$,
+   array['japón'], false, $$Drift y uwu$$),
+(4, 'A', 'riddle',   '🧩', $$Me llevas en la cabeza y no soy sombrero; si te vas al suelo, soy yo quien da la cara.$$,
+   array['casco', 'el casco', 'un casco'], false, $$Sin mí, ni se te ocurra arrancar la moto$$),
+(5, 'B', 'question', '❓', $$¿Cuál es la marca de tubo de escape que quiero ponerle a la moto?$$,
+   array['ixil'], false, $$Si no lo sabes me tienes que hacer la del tucán...$$),
 (6, 'A', 'question', '❓', $$¿Qué sonido sé hacer con la boca?$$,
    array['pájaro', 'semáforo'], false, $$O vuela o te lleva a tu casa$$),
 (7, 'M', 'riddle',   '🧩', $$Tengo agujas y no sé coser, tengo números y no sé contar.$$,
@@ -170,12 +182,12 @@ insert into stops (
   $$Llevo semanas mordiéndome la lengua para no contarte nada. Verte aquí, con estas vistas, ya ha merecido la pena. Te quiero, tomatita.$$, null,
   $j$[
     { "notHidden": ["teteria"], "text": "Descansa un rato… lo próximo huele a menta." },
-    { "hidden": ["teteria"], "notHidden": ["paseo"], "text": "Cuando se vaya el sol, sal a buscar un paseo con nombre triste…" },
+    { "hidden": ["teteria"], "notHidden": ["paseo"], "text": "Cuando se vaya el sol, todavía nos queda un paseo por dar…" },
     { "hidden": ["teteria", "paseo"], "text": "Esta noche cambiamos de país sin salir de Granada… ¿a cuál?" }
   ]$j$::jsonb,
   null, null),
 
-('teteria', 1, 2, 'viernes', 'Viernes', 2, 'optional', 'Tetería', 'Tetería (C/ Calderería Nueva)', '🫖', 10, 0,
+('teteria', 1, 2, 'viernes', 'Viernes', 2, 'optional', 'Tetería', 'Tetería (C/ Calderería Nueva)', '🍵', 10, 0,
   $$En la calle de los que hacían calderos, hoy huele a menta y a especias. Allí te espera algo caliente y no soy yo…$$,
   null,
   $j${
@@ -193,13 +205,13 @@ insert into stops (
   ]$j$::jsonb, null,
   $$Contigo hasta las tardes sin plan se convierten en mis favoritas.$$, null,
   $j$[
-    { "notHidden": ["paseo"], "text": "Cuando se vaya el sol, sal a buscar un paseo con nombre triste…" },
+    { "notHidden": ["paseo"], "text": "Cuando se vaya el sol, todavía nos queda un paseo por dar…" },
     { "hidden": ["paseo"], "text": "Esta noche cambiamos de país sin salir de Granada… ¿a cuál?" }
   ]$j$::jsonb,
   null, null),
 
 ('paseo', 1, 3, 'viernes', 'Viernes', 3, 'optional', 'Paseo de los Tristes', 'Paseo de los Tristes', '🏮', 10, 0,
-  $$Cuando se vaya el sol, sal a buscar un paseo con nombre triste…$$, null, null,
+  $$Esta noche bajamos junto al río, a un rincón donde la Alhambra se enciende justo encima de nosotros.$$, null, null,
   array['darro'], null, null,
   null, $$Dicen que este paseo se llama así por los entierros que pasaban por aquí hacia el cementerio. Esta noche vamos a cambiarle el nombre.$$,
   $j$[
@@ -346,8 +358,7 @@ Gracias por elegirme. Yo te elijo a ti, hoy y todos los días.
 
 Tu tomatito 🍅$$,
   $j$[
-    { "notHidden": ["banuelo"], "text": "Mañana todavía quedan sorpresas… descansa, tomatita 🌙" },
-    { "hidden": ["banuelo"], "text": "Mañana, la última sorpresa…" }
+    { "text": "Mañana todavía quedan sorpresas… descansa, tomatita 🌙" }
   ]$j$::jsonb,
   $$Carmen El Agua · Placeta del Aljibe de Trillo, 7, Albaicín · 20:15$$,
   $$Menú degustación sorpresa + rosa. Pide que saquen la rosa con el postre y pulsa "Abrir carta" en ese momento.$$),
@@ -363,20 +374,31 @@ Tu tomatito 🍅$$,
   ]$j$::jsonb, null,
   $$Ni todas las estrellas juntas me iluminan tanto como tu sonrisa$$, null,
   $j$[
-    { "text": "Ya casi… queda lo último." }
+    { "text": "Ahora toca subir… lo mejor del finde todavía no lo has visto." }
   ]$j$::jsonb,
   null, null),
 
-('epilogo', 3, 11, 'domingo', 'Domingo', 2, 'fixed', 'Epílogo', 'Epílogo', '🎁', 0, 0,
-  null, null, null,
-  array['te quiero', 'te amo'],
-  $$Esta vez la palabra secreta no te la doy yo… me la tienes que decir tú, en voz alta, y luego escribirla aquí 😏$$,
-  $$Dos palabras que me encanta oírte decir$$,
-  $$Fin de la ruta de los tomatitos 🍅$$,
-  $$Granada, 8–10 de enero de 2027$$,
-  '[]'::jsonb, null,
-  null, null, '[]'::jsonb,
-  null, null)
+('alhambra', 3, 11, 'domingo', 'Domingo', 2, 'fixed', 'La Alhambra', 'La Alhambra (12:00)', '🏰', 10, 0,
+  $$Hoy no la vamos a mirar desde lejos. Hoy vamos a entrar.$$,
+  null,
+  $j${
+    "type": "guess",
+    "prompt": "¿Adónde crees que vamos?",
+    "answers": ["alhambra", "la alhambra"],
+    "success": "¡Premio! La primera vez que entro, y es a tu lado 😍",
+    "fail": "Frío, frío… llevas todo el finde mirándola"
+  }$j$::jsonb,
+  array['leones'], null, null,
+  null, $$Llevamos todo el finde mirándola desde fuera… hoy es nuestra 🏰$$,
+  $j$[
+    { "id": "foto", "type": "photo", "label": "Una foto de los dos en tu rincón favorito de la Alhambra 📷" }
+  ]$j$::jsonb, null,
+  $$TTe he traído a ver el sitio más bonito de Granada, y aun así no es la mitad de bonito de lo que eres tú.$$, null,
+  $j$[
+    { "text": "Ya casi… queda lo último." }
+  ]$j$::jsonb,
+  null,
+  $$Alhambra 12:00. La entrada a los Palacios Nazaríes es a hora exacta. Llevad los dos el DNI. Al acabar, buscad un rincón tranquilo y abre el cofre.$$)
 
 on conflict (id) do update set
   phase = excluded.phase, ord = excluded.ord, day = excluded.day, day_label = excluded.day_label,
@@ -392,13 +414,17 @@ on conflict (id) do update set
 
 -- ───────────────────────── Vales ─────────────────────────
 
+-- cost: lo que pagó al canjearlo. El precio se calcula solo (su total entre los tres).
 insert into vouchers (id, cost, text) values
-  (1, 30, $$un masaje$$),
-  (2, 50, $$ella elige peli y cena una noche$$),
-  (3, 80, $$una ruta en moto donde ella diga$$)
-on conflict (id) do update set cost = excluded.cost, text = excluded.text;
+  (1, 0, $$un masaje$$),
+  (2, 0, $$ella elige peli y cena una noche$$),
+  (3, 0, $$una ruta en moto donde ella diga$$)
+on conflict (id) do update set text = excluded.text;
 
 -- ───────────────────────── Estado inicial ─────────────────────────
+
+-- El epílogo ya no es una parada: es el cierre que se abre tras la Alhambra.
+delete from stops where id = 'epilogo';
 
 insert into game (id) values (true) on conflict (id) do nothing;
 

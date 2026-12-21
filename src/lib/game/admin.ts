@@ -4,7 +4,7 @@ import { GameError } from "./errors";
 import { pickActivationText } from "./links";
 import { award, revoke } from "./points";
 import { notifyPlayer } from "./realtime";
-import { db, deletePhotos, getPhotos, getStop, getStopStates, getStops, must, nowIso, transitionStop } from "./repo";
+import { db, deletePhotos, getPhotos, getStop, getStopStates, getStops, getVouchers, must, nowIso, transitionStop } from "./repo";
 import { hiddenSet } from "./stops";
 import { STOP_IDS, type StopStateRow } from "./types";
 
@@ -36,41 +36,103 @@ const freshProgress = {
   completed_at: null,
 } satisfies Partial<StopStateRow>;
 
-/** «Activar siguiente»: la siguiente parada no oculta y sin empezar, en el orden de la ruta. */
-export async function activateNext() {
-  const [stops, states] = await Promise.all([getStops(), getStopStates()]);
-  await requireNoneInProgress(states);
-  const next = stops.find((s) => states.get(s.id)?.status === "locked");
-  if (!next) throw new GameError("not_found", "No quedan paradas por activar");
+/**
+ * Oculta una opcional. Si estaba a medias, se borran sus respuestas y su bonus,
+ * y sus fotos pasan a libres (no se pierden).
+ */
+async function hideOptional(stopId: string, status: StopStateRow["status"]) {
+  if (status === "unlocked") {
+    must(await db().from("answers").delete().eq("scope", stopId), "hide answers");
+    must(
+      await db()
+        .from("photos")
+        .update({ kind: "free", stop_id: null, challenge_id: null })
+        .eq("kind", "challenge")
+        .eq("stop_id", stopId),
+      "hide photos",
+    );
+    await revoke([`stop:${stopId}`, `bonus:${stopId}`]);
+  }
+  await transitionStop(stopId, ["locked", "active", "unlocked"], {
+    ...freshProgress,
+    status: "hidden",
+    hidden_at: nowIso(),
+    activated_at: null,
+    activation_text: null,
+  });
+}
 
-  const ok = await transitionStop(next.id, ["locked"], {
+/**
+ * Antes de activar o desbloquear otra parada: si hay una opcional en curso, se oculta
+ * (Miguel ha decidido saltársela). Si la que está en curso es fija, no se deja.
+ */
+async function skipOptionalInProgress(exceptId: string) {
+  const states = await getStopStates();
+  const other = inProgress(states, exceptId);
+  if (!other) return;
+  const stop = await getStop(other.stop_id);
+  if (stop.kind !== "optional")
+    throw new GameError("conflict", `Ya hay una parada fija en curso: ${stop.admin_name}`);
+  await hideOptional(stop.id, other.status);
+}
+
+/**
+ * Las opcionales anteriores a `stop` que siguen sin empezar se ocultan solas al saltárselas,
+ * para que no se queden «???» en el mapa. Devuelve el estado actualizado.
+ */
+async function hideSkipped(stopOrd: number) {
+  const [stops, states] = await Promise.all([getStops(), getStopStates()]);
+  const skipped = stops.filter(
+    (s) => s.ord < stopOrd && s.kind === "optional" && states.get(s.id)?.status === "locked",
+  );
+  for (const s of skipped)
+    await transitionStop(s.id, ["locked"], { ...freshProgress, status: "hidden", hidden_at: nowIso() });
+  return skipped.length ? getStopStates() : states;
+}
+
+/** «Activar esta»: activa una parada concreta (las opcionales saltadas se ocultan). */
+export async function activateStop(stopId: string) {
+  const [stop, states0] = await Promise.all([getStop(stopId), getStopStates()]);
+  if (states0.get(stopId)?.status !== "locked")
+    throw new GameError("not_allowed", "Solo se puede activar una parada pendiente");
+  await skipOptionalInProgress(stopId);
+  const states = await hideSkipped(stop.ord);
+
+  const ok = await transitionStop(stopId, ["locked"], {
     ...freshProgress,
     status: "active",
     activated_at: nowIso(),
-    activation_text: pickActivationText(next, hiddenSet(states)),
+    activation_text: pickActivationText(stop, hiddenSet(states)),
   });
   if (!ok) throw new GameError("conflict", "No se pudo activar (¿doble toque?)");
   await notifyPlayer();
-  return { stopId: next.id };
+  return { stopId };
+}
+
+/** «Activar siguiente»: la siguiente parada no oculta y sin empezar, en el orden de la ruta. */
+export async function activateNext() {
+  const [stops, states] = await Promise.all([getStops(), getStopStates()]);
+  const next = stops.find((s) => states.get(s.id)?.status === "locked");
+  if (!next) throw new GameError("not_found", "No quedan paradas por activar");
+  return activateStop(next.id);
 }
 
 /** «Desbloquear ahora»: salta pregunta previa y palabra clave. */
 export async function unlockNow(stopId: string) {
-  const [stop, states] = await Promise.all([getStop(stopId), getStopStates()]);
-  const state = states.get(stopId)!;
+  const [stop, states0] = await Promise.all([getStop(stopId), getStopStates()]);
+  const state = states0.get(stopId)!;
   if (state.status !== "locked" && state.status !== "active")
     throw new GameError("not_allowed", `No se puede desbloquear una parada «${state.status}»`);
-  await requireNoneInProgress(states, stopId);
+  if (state.status === "locked") await skipOptionalInProgress(stopId);
+  else await requireNoneInProgress(states0, stopId);
+  const states = state.status === "locked" ? await hideSkipped(stop.ord) : states0;
 
   const now = nowIso();
   const fromLocked: Partial<StopStateRow> =
     state.status === "locked"
       ? { ...freshProgress, activated_at: now, activation_text: pickActivationText(stop, hiddenSet(states)) }
       : {};
-  const patch: Partial<StopStateRow> =
-    stopId === STOP_IDS.epilogue
-      ? { ...fromLocked, status: "completed", unlocked_at: now, completed_at: now }
-      : { ...fromLocked, status: "unlocked", unlocked_at: now };
+  const patch: Partial<StopStateRow> = { ...fromLocked, status: "unlocked", unlocked_at: now };
 
   const ok = await transitionStop(stopId, ["locked", "active"], patch);
   if (!ok) throw new GameError("conflict", "No se pudo desbloquear");
@@ -85,15 +147,8 @@ export async function setHidden(stopId: string, hidden: boolean) {
 
   if (hidden) {
     if (state.status === "hidden") return;
-    if (state.status !== "locked" && state.status !== "active")
-      throw new GameError("not_allowed", "No se puede ocultar una parada empezada o superada");
-    await transitionStop(stopId, ["locked", "active"], {
-      ...freshProgress,
-      status: "hidden",
-      hidden_at: nowIso(),
-      activated_at: null,
-      activation_text: null,
-    });
+    if (state.status === "completed") throw new GameError("not_allowed", "No se puede ocultar una parada superada");
+    await hideOptional(stopId, state.status);
   } else {
     if (state.status !== "hidden") return;
     await transitionStop(stopId, ["hidden"], { status: "locked", hidden_at: null });
@@ -111,6 +166,12 @@ export async function resetStop(stopId: string) {
   must(await db().from("answers").delete().eq("scope", stopId), "reset answers");
   await deletePhotos(photos.filter((p) => p.kind === "challenge" && p.stop_id === stopId));
   await revoke([`stop:${stopId}`, `bonus:${stopId}`]);
+  // Con la Alhambra se cierra el cofre: los vales vuelven a la tienda y se devuelve lo gastado.
+  if (stopId === STOP_IDS.last) {
+    const vouchers = (await getVouchers()).filter((v) => v.redeemed_at);
+    await revoke(vouchers.map((v) => `voucher:${v.id}`));
+    must(await db().from("vouchers").update({ redeemed_at: null }).gte("id", 0), "reset vouchers");
+  }
 
   const ok = await transitionStop(stopId, ["locked", "active", "unlocked", "completed"], {
     ...freshProgress,
@@ -122,14 +183,16 @@ export async function resetStop(stopId: string) {
   await notifyPlayer();
 }
 
-/** «Abrir carta 💌»: a ella le aparece «Ábrelo ahora 💌». */
-export async function releaseLetter() {
+/** «Abrir carta 💌» (cena): a ella le aparece «Ábrelo ahora 💌». */
+export async function release(stopId: string) {
   const states = await getStopStates();
-  const state = states.get(STOP_IDS.dinner)!;
+  if (stopId !== STOP_IDS.dinner)
+    throw new GameError("not_allowed", "Esta parada no tiene nada que abrir");
+  const state = states.get(stopId)!;
   if (state.status !== "unlocked")
-    throw new GameError("not_allowed", "La cena tiene que estar desbloqueada");
+    throw new GameError("not_allowed", "La parada tiene que estar desbloqueada");
   if (state.letter_released) return;
-  await transitionStop(STOP_IDS.dinner, ["unlocked"], {
+  await transitionStop(stopId, ["unlocked"], {
     letter_released: true,
     letter_released_at: nowIso(),
   });
