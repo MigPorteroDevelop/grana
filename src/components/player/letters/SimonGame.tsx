@@ -9,7 +9,7 @@ import { Tile } from "./Tile";
 import type { LettersState } from "./types";
 
 type Config = LettersState["letters"]["simonGame"];
-type Phase = "intro" | "showing" | "input" | "lost" | "won";
+type Phase = "intro" | "showing" | "input" | "oops" | "lost" | "won";
 
 // Colores y notas de cada botón (do, mi, sol, do agudo).
 const PADS = [
@@ -23,12 +23,26 @@ const SHOW_MS = (round: number, total: number) => Math.round(480 - (220 * (round
 const GAP_MS = (round: number, total: number) => Math.round(200 - (120 * (round - 1)) / Math.max(1, total - 1));
 const BEFORE_MS = 1000; // pausa antes de enseñar cada secuencia
 const AFTER_MS = 1000; // pausa tras acertar una, antes de la siguiente
+const START = 2; // la primera secuencia ya trae dos luces
+const OOPS_MS = 1400; // lo que se ve «¡Casi! Prueba otra vez» antes de repetir la secuencia
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const randomPad = () => Math.floor(Math.random() * PADS.length);
 
 /** «Simón dice»: los botones se iluminan en orden y hay que repetirlo; cada ronda, uno más. */
-export function SimonGame({ id, prompt, config, onSolved }: { id: number; prompt: string | null; config: Config; onSolved: () => void }) {
+export function SimonGame({
+  id,
+  prompt,
+  config,
+  onSolved,
+  footer,
+}: {
+  id: number;
+  prompt: string | null;
+  config: Config;
+  onSolved: () => void;
+  footer?: React.ReactNode; // «Saltar este juego», si toca (no sale una vez ganado)
+}) {
   const { act } = usePlayer();
   const [phase, setPhase] = useState<Phase>("intro");
   const [seq, setSeq] = useState<number[]>([]);
@@ -77,7 +91,12 @@ export function SimonGame({ id, prompt, config, onSolved }: { id: number; prompt
   }
 
   function start() {
-    const first = [randomPad()];
+    // iPhone solo deja sonar el audio si se crea o reanuda en un toque.
+    try {
+      audio.current ??= new AudioContext();
+      void audio.current.resume();
+    } catch {}
+    const first = Array.from({ length: START }, randomPad);
     setSeq(first);
     show(first);
   }
@@ -103,8 +122,10 @@ export function SimonGame({ id, prompt, config, onSolved }: { id: number; prompt
     setLit(pad);
     setTimeout(() => setLit((l) => (l === pad ? null : l)), 180);
     if (seq[step] !== pad) {
-      setPhase("lost");
+      // Fallo: no se vuelve al principio. Se repite la misma secuencia y lo intenta otra vez.
+      setPhase("oops");
       act({ action: "minigameFail", id }).catch(() => {}); // a los 3, puede saltarlo
+      setTimeout(() => alive.current && show(seq), OOPS_MS);
       return;
     }
     if (step + 1 < seq.length) return setStep(step + 1);
@@ -128,14 +149,15 @@ export function SimonGame({ id, prompt, config, onSolved }: { id: number; prompt
     );
   }
 
-  // Tomatitos rellenos = secuencias ya acertadas.
-  const done = phase === "won" ? config.length : Math.max(0, seq.length - 1);
+  // Un tomatito por secuencia (de START luces a config.length); rellenos = las ya acertadas.
+  const rounds = config.length - START + 1;
+  const done = phase === "won" ? rounds : Math.max(0, seq.length - START);
   return (
     <div className="flex flex-col gap-3 pt-2">
       <p className="pr-8 font-hand text-[1.9rem] leading-tight font-bold">{prompt}</p>
 
-      <div className="flex items-center justify-center gap-1.5 rounded-xl bg-paper px-4 py-2" aria-label={`${done} de ${config.length}`}>
-        {Array.from({ length: config.length }, (_, i) => (
+      <div className="flex items-center justify-center gap-1.5 rounded-xl bg-paper px-4 py-2" aria-label={`${done} de ${rounds}`}>
+        {Array.from({ length: rounds }, (_, i) => (
           <span key={i} className={`text-xl transition ${i < done ? "" : "opacity-25 grayscale"}`}>
             🍅
           </span>
@@ -158,6 +180,11 @@ export function SimonGame({ id, prompt, config, onSolved }: { id: number; prompt
           />
         ))}
 
+        {phase === "oops" && (
+          <div className="pointer-events-none absolute inset-0 grid place-items-center rounded-3xl bg-cream/75 p-6 text-center">
+            <p className="font-hand text-3xl font-bold">{config.retry}</p>
+          </div>
+        )}
         {(phase === "intro" || phase === "lost") && (
           <div className="absolute inset-0 grid place-items-center rounded-3xl bg-cream/75 p-6 text-center">
             <div className="flex flex-col items-center gap-4">
@@ -167,6 +194,7 @@ export function SimonGame({ id, prompt, config, onSolved }: { id: number; prompt
           </div>
         )}
       </div>
+      {phase !== "won" && footer}
     </div>
   );
 }

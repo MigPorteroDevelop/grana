@@ -59,7 +59,40 @@ export async function saveAllPhotos(photos: DownloadPhoto[], zipName = "la_ruta_
   download(new File([await zip.generateAsync({ type: "blob" })], zipName, { type: "application/zip" }));
 }
 
-function download(file: File) {
+/** iPhone o iPad (también el iPad que se hace pasar por Mac). */
+export const isIOS = () =>
+  /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+/**
+ * Guardar una imagen en el móvil para adjuntarla luego. En iPhone, una descarga va a Archivos y no
+ * a Fotos: allí se abre el menú de compartir («Guardar imagen»). En el resto, descarga directa.
+ * En iPhone hay que llamarla en el mismo toque.
+ */
+export async function keepImage(file: File) {
+  if (isIOS() && navigator.canShare?.({ files: [file] })) return saveImage(file);
+  download(file);
+}
+
+/**
+ * Mandarle el vale a Miguel desde su móvil, con la imagen y el texto juntos: abre el menú de
+ * compartir para que elija WhatsApp y su chat. Si no se puede compartir, guarda la imagen.
+ * Hay que llamarla en el mismo toque.
+ */
+export async function shareVoucher(file: File, text: string) {
+  const mobile = window.matchMedia("(pointer: coarse)").matches;
+  const data = { files: [file], text };
+  if (mobile && navigator.canShare?.(data)) {
+    try {
+      await navigator.share(data);
+      return;
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
+    }
+  }
+  return keepImage(file);
+}
+
+export function download(file: File) {
   const url = URL.createObjectURL(file);
   const a = document.createElement("a");
   a.href = url;

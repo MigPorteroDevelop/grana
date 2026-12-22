@@ -12,6 +12,7 @@ import { MemoryGame } from "./MemoryGame";
 import { SimonGame } from "./SimonGame";
 import { Tile } from "./Tile";
 import { usePlayer } from "@/lib/client/player-context";
+import { useFitScreen } from "@/lib/client/use-fit-screen";
 import type { LetterChallenge, LettersState } from "./types";
 
 // Pantalla 2 · Juego de las letras y anagrama (secciones 3.2–3.4 y 8.4).
@@ -22,6 +23,7 @@ export function LettersScreen({ state }: { state: LettersState }) {
   const [celebrate, setCelebrate] = useState(0);
   // Letras que ya tenía al entrar; las nuevas entran «volando» a su casilla (se montan una vez).
   const [initiallySolved] = useState(() => new Set(letters.slots.flatMap((l, i) => (l ? [i] : []))));
+  useFitScreen(true, letters.anagram ? "anagram" : "letters");
 
   // Si Miguel la da por superada desde el panel, la prueba se cierra sola.
   const open = letters.challenges.find((c) => c.id === openId && c.status === "open") ?? null;
@@ -30,6 +32,7 @@ export function LettersScreen({ state }: { state: LettersState }) {
     setOpenId(null);
     setCelebrate((n) => n + 1);
   }
+  const skip = open?.skip ? <SkipButton id={open.id} label={open.skip} onSolved={solved} /> : null;
 
   return (
     <main className="relative flex min-h-dvh flex-col gap-[clamp(0.6rem,2.4svh,1.25rem)] px-4 pt-14 pb-3">
@@ -67,18 +70,18 @@ export function LettersScreen({ state }: { state: LettersState }) {
         </Button>
       )}
 
+      {/* «Saltar este juego»: lo pinta el propio minijuego, para que no salga mientras juega ni al ganar. */}
       <Sheet open={!!open} onClose={() => setOpenId(null)}>
         {open &&
           (open.kind === "memory" ? (
             <MemoryGame id={open.id} symbols={letters.memorySymbols} onSolved={solved} />
           ) : open.kind === "simon" ? (
-            <SimonGame id={open.id} prompt={open.prompt} config={letters.simonGame} onSolved={solved} />
+            <SimonGame id={open.id} prompt={open.prompt} config={letters.simonGame} onSolved={solved} footer={skip} />
           ) : open.kind === "catch" ? (
-            <CatchGame id={open.id} prompt={open.prompt} config={letters.catchGame} onSolved={solved} />
+            <CatchGame id={open.id} prompt={open.prompt} config={letters.catchGame} onSolved={solved} footer={skip} />
           ) : (
             <ChallengeSheet challenge={open} onSolved={solved} />
           ))}
-        {open?.skip && <SkipButton id={open.id} label={open.skip} onSolved={solved} />}
       </Sheet>
 
       {letters.destinationButton && (

@@ -70,7 +70,7 @@ Afecta a todo lo que escribe ella para comprobar una respuesta: la pregunta de b
 | Regalo de Miguel desde el panel («Regalar +10 🍅») | +10 🍅 cada vez |
 
 - Máximo con todas las paradas activas y todos los bonus, sin contar regalos: 40 + 120 + 15 = **175 🍅**.
-- **Los vales no tienen precio fijo:** el total que haya reunido, sea el que sea, se reparte a partes iguales entre los tres (si no es exacto, el pico va a los últimos). Así siempre puede canjearlos todos y acaba en 0 🍅.
+- **Los vales no tienen precio fijo:** el total que haya reunido, sea el que sea, se reparte a partes iguales entre todos los vales (si no es exacto, el pico va a los últimos). Así siempre puede canjearlos todos y acaba en 0 🍅.
 - Si en la Fase 0 acierta el destino antes de tener todas las letras, se le suman igualmente los puntos de las letras que le faltaban (40 en total).
 - El contador total se ve siempre arriba a la derecha y sube con animación cada vez que gana puntos.
 - Los puntos se calculan y guardan **en el servidor**.
@@ -128,7 +128,7 @@ Hasta que ella acierte el anagrama (o el destino), **no puede aparecer nada que 
 - Ni granadas (la fruta), ni la Alhambra, ni la palabra «Granada» o «Alhambra» en adornos, pegatinas, iconos flotantes, fondos, ilustraciones o textos.
 - **Adornos permitidos antes de la revelación:** tomatitos, corazones, estrellas, motos, avioncitos de papel, regalos y lazos.
 - A partir de la revelación entra todo lo de Granada (pegatinas «Granada 2027», granadas, Alhambra, plano ilustrado…).
-- **Fuera de la web:** el dominio, el `<title>` de la página, el favicon y la vista previa del enlace (Open Graph) no pueden llevar nada de Granada ni de la Alhambra.
+- **Fuera de la web:** el dominio, el `<title>` de la página, el favicon y la vista previa del enlace (Open Graph) no pueden llevar nada de Granada ni de la Alhambra. El favicon es un tomatito.
 - **Título de la pestaña:** «Un regalo para ti 🎁» hasta la revelación; «La ruta de los tomatitos» desde la revelación. La vista previa del enlace (Open Graph) siempre con el neutro, «Un regalo para ti 🎁», porque se genera una sola vez.
 - **El nombre «La ruta de los tomatitos»** aparece por primera vez en la revelación, como sello arriba del billete («La ruta de los tomatitos 🍅»). A partir de ahí se usa normal (mapa, cierre, collage). Antes no sale (en el juego de las letras el título es «¿Adónde nos vamos?»).
 - El cliente de ella no recibe ningún dato de Granada antes de la revelación (ni nombres de paradas, ni imágenes del mapa).
@@ -138,6 +138,7 @@ Hasta que ella acierte el anagrama (o el destino), **no puede aparecer nada que 
 - Icono **pequeño 📷**, fijo en la **esquina inferior derecha**, discreto.
 - **Aparece a partir de que Miguel active la primera parada del viernes.** Antes no existe, para que no se cuelen fotos de casa en el collage.
 - Permite subir fotos en cualquier momento, sin reto. Esas fotos («libres») van al mismo collage y a la descarga final.
+- **Desaparece al acabar el viaje** (en cuanto la Alhambra está superada) y cuando las fotos libres llenan su hueco. **Tope de 30 fotos en total**, el del collage: se guarda sitio para la foto de cada reto de las paradas que no estén ocultas (con todas, 11), así que las libres pueden ser como mucho 30 menos esas. Las fotos de los retos siempre se pueden hacer.
 
 ---
 
@@ -164,7 +165,7 @@ Ella todavía no sabe nada del viaje. Funciona desde que escanea el QR, sin bloq
 - Las pruebas se hacen **en orden**: al superar una, se abre la siguiente.
 - Con las 8 letras, tiene que **ordenarlas** arrastrándolas para formar *ALHAMBRA* (sección 3.3).
 - **Pista:** en las pruebas con respuesta, después de **3 fallos** aparece el botón «💡 Pista».
-- **Saltar un minijuego:** si pierde 3 veces Atrapa tomatitos o Simón dice, le sale el botón «Saltar este juego ⏭️», que le da la letra y sus 5 🍅 igual. (El Memory no se puede perder.)
+- **Saltar un minijuego:** si pierde 3 veces Atrapa tomatitos o Simón dice, le sale el botón «Saltar este juego ⏭️» debajo del juego (no mientras juega ni una vez ganado), que le da la letra y sus 5 🍅 igual. (El Memory no se puede perder.)
 - Los minijuegos (Memory, Simón dice y Atrapa tomatitos) van en la 3, la 5 y la 6. Una vez superados todos, en cualquier momento puede pulsar «¿Ya lo sabes? Adivina el destino» (sección 3.4).
 
 **Las 8 pruebas:**
@@ -181,8 +182,8 @@ Ella todavía no sabe nada del viaje. Funciona desde que escanea el QR, sin bloq
 | 8 | H | 💌 Reto final | Escribir en una frase por qué te quiere. | Cualquier frase de **mínimo 3 palabras** (el botón no se activa antes), para que no pase sin escribirla | — |
 
 - **Memory:** 12 cartas con dorso de tomatito. Al darles la vuelta salen 6 parejas: 🍅 🏍️ ⭐ ❤️ 🌙 🎁.
-- **Atrapa tomatitos (prueba 6):** caen tomatitos 🍅 y alguna zanahoria 🥕. Tiene 25 segundos para atrapar 25 tomatitos tocándolos, **mínimo uno por segundo**: si en algún momento lleva menos tomatitos que segundos han pasado, pierde (los 2 primeros segundos no cuentan, lo que tardan en bajar). También caen manzanas rojas 🍎, que se confunden con el tomate: cada zanahoria resta 2 y cada manzana resta 1. Botón «¡Empezar!». Si se acaba el tiempo: «¡Casi! Prueba otra vez 💪» y botón «Otra vez». Sustituye al acertijo del agujero.
-- **Simón dice (prueba 5):** cuatro botones de colores que se iluminan con su nota; tiene que repetir la secuencia, que crece en uno cada ronda y va cada vez más rápida, hasta 8. Arriba, 8 tomatitos que se rellenan al acertar cada secuencia (empiezan todos vacíos). Tras acertar una, ~1 s de pausa y ~1 s más antes de enseñar la siguiente. Si se equivoca: «¡Casi! Prueba otra vez 💪» y «Otra vez», desde el principio. Botón «¡Empezar!».
+- **Atrapa tomatitos (prueba 6):** caen tomatitos 🍅 y alguna zanahoria 🥕. Tiene 25 segundos para atrapar 25 tomatitos tocándolos. El juego solo se acaba al ganar o al terminarse el tiempo. También caen manzanas rojas 🍎, que se confunden con el tomate: cada zanahoria resta 2 y cada manzana resta 1. Entre zanahorias y manzanas son 4 de cada 10 cosas que caen. Botón «¡Empezar!». Si se acaba el tiempo: «¡Casi! Prueba otra vez 💪» y botón «Otra vez». Sustituye al acertijo del agujero.
+- **Simón dice (prueba 5):** cuatro botones de colores que se iluminan con su nota; tiene que repetir la secuencia, que empieza con 2 luces, crece en una cada ronda y va cada vez más rápida, hasta 10. Arriba, 9 tomatitos (uno por secuencia) que se rellenan al acertar cada secuencia (empiezan todos vacíos). Tras acertar una, ~1 s de pausa y ~1 s más antes de enseñar la siguiente. Si se equivoca, sale «¡Casi! Prueba otra vez 💪» un momento y se le repite la misma secuencia para que lo intente otra vez (no vuelve al principio). Cada fallo cuenta para «Saltar este juego ⏭️». Botón «¡Empezar!».
 - La respuesta del reto 8 se guarda y se muestra en el panel de Miguel.
 
 ### 3.3 Anagrama
@@ -453,11 +454,10 @@ Se abre al terminar la Alhambra, cuando Miguel pulsa «Abrir el cofre 🎁» en 
 3. **Tienda:**
    - Título: «La tienda de los tomatitos»
    - Texto: «Canjea tus tomatitos por lo que quieras… te los debo 😏»
-   - Vales: un masaje · ella elige peli y cena una noche · una ruta en moto donde ella diga. Cada uno cuesta un tercio de lo que haya reunido (sección 2.3)
-   - Botón «Canjear» en cada vale; canjear **gasta** sus tomatitos y siempre le llegan para los tres. Al canjear, el contador baja con animación, el vale se marca con un sello rojo «Canjeado» y aparece en el panel de Miguel.
-   - Desde el primer canje, debajo de los vales, también el botón «Guardar mis vales 📥».
+   - Vales (10): un masaje · tú eliges peli y cena una noche · una ruta en moto donde tú digas · una sesión de apapachos · un desayuno en la cama · una cena hecha por mí, la que tú elijas · un plan sorpresa organizado por mí · una escapada de un día donde tú digas · una noche de juegos de mesa o videojuegos · un comodín, un sí a lo que tú pidas. Cada uno cuesta una décima parte de lo que haya reunido (sección 2.3)
+   - Botón «Canjear» en cada vale; canjear **gasta** sus tomatitos y siempre le llegan para todos. Al canjear, el contador baja con animación, el vale se marca con un sello rojo «Canjeado» y aparece en el panel de Miguel. Además, al canjear, en el móvil de ella se abre el menú de compartir con la imagen del vale y el texto «Tomatita ha solicitado un vale, [vale] 🎟️», para que lo mande ella desde su WhatsApp al chat de Miguel (si el móvil no deja compartir, la imagen se guarda: en Android se descarga; en iPhone, menú de compartir para «Guardar imagen»).
    - Botón: «Seguir ➜»
-   - **Icono 🎟️:** una vez vista la tienda por primera vez, sale siempre arriba, al lado del contador de tomatitos, aunque no haya canjeado nada. Abre la tienda para canjear los que queden (con los tres canjeados se titula «Mis vales») y, desde el primer canje, el botón «Guardar mis vales 📥», que los guarda en una imagen (en el móvil con el menú de compartir: galería, correo, WhatsApp…).
+   - **Icono 🎟️:** una vez vista la tienda por primera vez, sale siempre arriba, al lado del contador de tomatitos, aunque no haya canjeado nada. Abre la tienda para canjear los que queden (con todos canjeados se titula «Mis vales»). (Sin botón «Guardar mis vales», cada vale se guarda al canjearlo.)
 4. **La pregunta** (en su propia pantalla; no es un reto de la Alhambra, para que la parada no se quede a medias):
    - Texto: «Escribe qué es lo que más te ha gustado del finde ✍️», con campo de libreta y botón «Guardar». Solo sale la primera vez.
 5. **Sus respuestas:**
@@ -523,7 +523,7 @@ Se abre al terminar la Alhambra, cuando Miguel pulsa «Abrir el cofre 🎁» en 
 - **Mascota:** dos tomatitos dibujados en SVG (él y ella), cogidos de la mano. Aparecen celebrando en cada parada superada y cambian de pose según la pantalla: asomando, con gafas de sol y maleta, con medalla…
 - **Ilustraciones de cabecera de cada parada:** un piso con ventana para el apartamento, una tetera, un farol junto al río para el Paseo de los Tristes, un sombrero o un taco para Mi México, un churro con su taza, un pavo real, una caña con tapa, un sol poniéndose, una copa de vino para la cena, el techo de estrellas del Bañuelo, la fuente del Patio de los Leones bajo un arco nazarí para la Alhambra (icono del mapa: un arco nazarí) y un cofre para el cierre.
 - **Formato:** solo móvil, vertical. En escritorio basta con centrarla a ancho de móvil.
-- **Sin scroll** en las pantallas que no sean largas: se ajustan al alto del móvil. Las largas (billete, maleta, mapa, retos, cartas) sí se deslizan.
+- **Sin scroll** en las pantallas que no sean largas: se ajustan al alto del móvil. Las largas (billete, maleta, mapa, retos, cartas) sí se deslizan. Para que valga en cualquier móvil y con cualquier tamaño de letra, si una pantalla corta no cabe se encoge entera en proporción hasta caber (como mucho hasta un 72 %; más pequeño ya no se lee y entonces sí hay scroll).
 - Respetar siempre la regla de la sección 2.8 (nada de Granada antes de la revelación).
 
 ### 8.2 Intro al abrir la app (≈1,5 s en total, no lenta)
@@ -627,7 +627,7 @@ Siete pasos, uno por pantalla (tras la tienda va la pregunta), con los textos y 
 - **Entrada:** al pulsar «Abrir el cofre ✨», el cofre se abre y salen disparados tomatitos, corazones y estrellas. Los tomatitos aparecen con una medalla al cuello.
 1. **Cabecera:** «Fin de la ruta de los tomatitos 🍅» y debajo «Granada, 8–10 de enero de 2027», con una pegatina de sello «Misión cumplida».
 2. **Marcador final:** número grande de 🍅 que cuenta desde 0 hasta el total, con el rótulo «¡Tomatita legendaria! 🏆».
-3. **Tienda:** 3 tarjetas tipo vale con borde troquelado, cada una con su precio y el botón «Canjear». Al canjear, el contador baja y sale el sello rojo «Canjeado».
+3. **Tienda:** 10 tarjetas tipo vale con borde troquelado, cada una con su precio y el botón «Canjear». Al canjear, el contador baja y sale el sello rojo «Canjeado».
 4. **Sus respuestas:** pósits con washi tape (sección 6.3).
 5. **El collage:** se monta animado, con las fotos cayendo una a una en polaroids ladeadas y el título «La ruta de los tomatitos · Granada 2027». Botón grande «Descargar collage 📥» y, debajo, el secundario «Descargar todas las fotos 📁».
 6. **Mensaje final de Miguel** en manuscrita, escribiéndose poco a poco, firmado. Después, los tomatitos abrazados y confeti suave.
@@ -702,7 +702,7 @@ Más sobrio y funcional, pero con la misma paleta para que no desentone. Pensado
   4. **Pie:** los dos tomatitos cogidos de la mano con el total real de puntos («🍅 × [total] tomatitos») y la firma «Tomatito & Tomatita».
 - **Se adapta solo:** según cuántas fotos haya (de unas 8 a unas 30), la distribución se reajusta para que siempre quede lleno y equilibrado, sin huecos ni fotos solapadas de más. La rotación aleatoria usa una semilla fija, para que el collage salga igual cada vez que se genera.
 - **Tope de 30 fotos** en el collage: entran todas las de reto y, de las libres, una muestra repartida en el tiempo. La descarga de «todas las fotos» sí lleva todas. Con muchas fotos, también se colocan a los lados de la central.
-- **Dos collages**, uno debajo de otro y sin rótulo, cada uno con su «Descargar collage 📥»: uno solo con fotos y otro con fotos y sus frases (los pósits del cierre, como notas junto a la foto central; si una parada se ocultó, su nota no sale).
+- **Dos collages**, uno debajo de otro y sin rótulo, cada uno con su «Descargar collage 📥»: uno solo con fotos y otro con fotos y sus frases (los pósits del cierre, como notas junto a la foto central; si una parada se ocultó, su nota no sale). Con frases, los lados de la central son solo para las notas y las fotos van arriba y abajo; cada nota se estira a lo alto según lo largo que sea su texto (si no cabe, la letra baja y, en último caso, se corta con «…»).
 - Esperar a que carguen las fuentes (`document.fonts.ready`) y las imágenes antes de dibujar.
 - **Descarga del collage:** en el móvil, con el menú nativo de compartir (`navigator.share` con el archivo) para que pueda pulsar «Guardar imagen»; si no está disponible, descarga normal del PNG. En el ordenador, descarga directa del PNG.
 
@@ -735,6 +735,7 @@ Más sobrio y funcional, pero con la misma paleta para que no desentone. Pensado
   - Realtime: lo que Miguel cambia en el panel le llega al instante al móvil de ella.
 - **Alojamiento:** **Vercel** (plan gratuito, proyecto personal), con el **dominio propio de Miguel** y HTTPS automático. Despliegue con `git push`.
 - Zona horaria de referencia: **Europe/Madrid**.
+- **Cron diario de Vercel** (`vercel.json`, `/api/cron/keepalive`, protegido con `CRON_SECRET`): una consulta mínima para que Supabase (plan gratuito) no pause el proyecto tras una semana sin actividad.
 
 ### 11.2 Base de datos
 

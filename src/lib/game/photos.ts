@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { GameError } from "./errors";
 import { db, deletePhotos, getGame, getPhotos, getStops, getStopStates, must } from "./repo";
-import type { PhotoRow, StopStateRow } from "./types";
+import { STOP_IDS, type PhotoRow, type StopRow, type StopStateRow } from "./types";
 
 // Fotos (sección 10.1). El móvil las sube directamente a Storage con URLs firmadas de subida
 // (Vercel no deja pasar cuerpos de más de 4,5 MB). Dos pasos:
@@ -23,6 +23,22 @@ const pathsFor = (id: string, mime: PhotoMime) => ({
 /** Se pueden subir fotos desde que Miguel activa la primera parada (sección 2.8 bis). */
 export function photosOpen(states: Map<string, StopStateRow>) {
   return [...states.values()].some((s) => s.status !== "locked" && s.status !== "hidden");
+}
+
+/** Tope de fotos del finde: el del collage. */
+export const MAX_PHOTOS = 30;
+
+/**
+ * El botón 📷 de fotos libres. Se quita al acabar el viaje (Alhambra superada) y cuando las libres
+ * llenan su hueco: se guarda sitio para la foto de cada reto de las paradas que no están ocultas,
+ * así entre todas nunca pasan de MAX_PHOTOS y los retos siempre se pueden hacer.
+ */
+export function freePhotoOpen(stops: StopRow[], states: Map<string, StopStateRow>, photos: PhotoRow[]) {
+  if (!photosOpen(states) || states.get(STOP_IDS.last)?.status === "completed") return false;
+  const slots = stops
+    .filter((s) => s.phase > 0 && states.get(s.id)?.status !== "hidden")
+    .reduce((n, s) => n + s.challenges.filter((c) => c.type === "photo").length, 0);
+  return photos.filter((x) => x.kind === "free").length < MAX_PHOTOS - slots;
 }
 
 export async function startPhoto(mime: PhotoMime) {
@@ -70,6 +86,12 @@ export async function finishPhoto(p: {
   const firstActive = Math.min(
     ...[...states.values()].flatMap((s) => (s.activated_at ? [new Date(s.activated_at).getTime()] : [])),
   );
+  // Libre (no de una parada que se acaba de ocultar): solo si el botón 📷 sigue disponible.
+  if (!c && !p.challengeId && !freePhotoOpen(stops, states, photos)) {
+    await db().storage.from(BUCKET).remove(Object.values(paths));
+    throw new GameError("not_allowed", "Ya no se pueden subir más fotos");
+  }
+
   const at = !c && p.takenAt >= firstActive && p.takenAt <= now ? p.takenAt : now;
 
   must(

@@ -6,10 +6,10 @@ import { Tomatitos } from "@/components/mascot/Tomatitos";
 import { AnswerArea, Button, HandTitle, Paper, Sticker } from "@/components/ui/primitives";
 import { bigCelebration, popHearts, popSmall } from "@/lib/client/confetti";
 import { usePlayer } from "@/lib/client/player-context";
+import { useFitScreen } from "@/lib/client/use-fit-screen";
 import { Chest } from "../map/Chest";
 import type { TripState } from "../types";
 import { CollageStep } from "./CollageStep";
-import { SaveVouchers } from "./MyVouchers";
 import { VoucherList } from "./VoucherList";
 
 // Pantalla 7 · El cierre (sección 6.3). Cada paso es una pantalla:
@@ -32,6 +32,8 @@ export function Closing({
     !state.closing ? "chest" : state.closing.seen ? "collage" : state.closing.question ? "question" : "answers",
   );
   const c = state.closing;
+  // La tienda, sus respuestas, los collages y el mensaje son largos: esos sí se deslizan.
+  useFitScreen(step === "chest" || step === "score" || step === "question", step);
   // Al contestar, el servidor deja de mandarla: se guarda para que no parpadee al salir.
   const [question, setQuestion] = useState(c?.question ?? "");
   if (c?.question && c.question !== question) setQuestion(c.question);
@@ -157,20 +159,20 @@ function ScoreStep({ c, onNext }: { c: ClosingData; onNext: () => void }) {
         <p className="font-hand text-2xl font-bold text-ink/70">{c.subtitle}</p>
       </div>
       <Paper tape={2} tilt={-1} className="flex w-full flex-col items-center gap-2 !py-[clamp(0.75rem,3svh,1.75rem)]">
-        <p className="flex items-center gap-2 text-7xl font-black text-tomato">
+        <p className="flex items-center gap-2 text-[clamp(3rem,10svh,4.5rem)] leading-none font-black text-tomato">
           <motion.span>{shown}</motion.span>
-          <span className="text-5xl">🍅</span>
+          <span className="text-[0.7em]">🍅</span>
         </p>
         <motion.p
           initial={false}
           animate={done ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }}
           transition={{ type: "spring", stiffness: 260, damping: 12 }}
-          className="text-center font-hand text-4xl font-bold"
+          className="text-center font-hand text-[clamp(1.75rem,5svh,2.25rem)] font-bold"
         >
           {c.scoreLabel}
         </motion.p>
       </Paper>
-      <div className="w-[clamp(6rem,20svh,12rem)]">
+      <div className="w-[clamp(5rem,15svh,12rem)]">
         <Tomatitos anim="bounce" extra="medal" className="w-full" />
       </div>
       <Button onClick={onNext}>{c.scoreButton}</Button>
@@ -186,7 +188,6 @@ function ShopStep({ c, onNext }: { c: ClosingData; onNext: () => void }) {
       <HandTitle className="text-center">{c.shopTitle}</HandTitle>
       <p className="px-2 text-center text-lg">{c.shopText}</p>
       <VoucherList vouchers={c.vouchers} />
-      <SaveVouchers vouchers={c.vouchers} />
       <Button onClick={onNext}>{c.nextButton}</Button>
     </>
   );

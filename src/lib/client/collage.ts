@@ -77,6 +77,19 @@ function polaroidSize(ratio: number, maxW: number, maxH: number) {
   return { w, h: hFor(w), win: w / k };
 }
 
+/** Alto que necesita una frase con su letra «cómoda» (la misma cuenta que al dibujarla). */
+function noteHeight(g: CanvasRenderingContext2D, note: CollageNote, w: number) {
+  const { hand, sans } = fonts();
+  const m = w * 0.09;
+  const ts = Math.max(13, w * 0.062);
+  g.font = `800 ${ts}px ${sans}`;
+  const title = Math.min(3, wrap(g, note.title, w - 2 * m).length);
+  const size = w * 0.13;
+  g.font = `700 ${size}px ${hand}`;
+  const lines = wrap(g, note.text, w - 2 * m).length;
+  return m + title * ts * 1.2 + w * 0.03 + lines * size * 1.1 + m;
+}
+
 function noteSize(maxW: number, maxH: number) {
   const s = Math.min(maxW, maxH);
   return { w: s, h: s };
@@ -128,7 +141,8 @@ export function makePlan(input: CollageInput, imgs: Map<string, HTMLImageElement
   let centralBox: Box | null = null;
   if (centralPhoto) {
     const img = imgs.get(centralPhoto.id) ?? null;
-    const maxW = n <= 4 ? 700 : n <= 10 ? 600 : n <= 18 ? 520 : 480;
+    // Con frases, la central algo más estrecha: los lados son para ellas.
+    const maxW = Math.min(notes.length ? 540 : 999, n <= 4 ? 700 : n <= 10 ? 600 : n <= 18 ? 520 : 480);
     const maxH = n === 0 ? area.h - 40 : n <= 4 ? 820 : n <= 10 ? 700 : n <= 18 ? 620 : 560;
     const s = polaroidSize(ratioOf(img), maxW, maxH);
     const cy = TOP + area.h / 2 + (n ? 10 : 0);
@@ -149,15 +163,27 @@ export function makePlan(input: CollageInput, imgs: Map<string, HTMLImageElement
     const side = (x: number): Band => ({ box: { x, y: centralBox!.y, w: sideW, h: centralBox!.h }, items: [] });
     bands = sides ? [top, side(SIDE), side(W - SIDE - sideW), bottom] : [top, bottom];
   }
-  // Las frases, a los lados de la central (más grandes y legibles); si no hay lados, entre las fotos.
+  // Las frases, solas a los lados de la central (equilibrando lo que ocupan); si no hay lados, entre las fotos.
   const sideBands = bands.length === 4 ? [bands[1], bands[2]] : [];
   const looseNotes: Item[] = [];
-  notes.forEach((it, i) => (sideBands.length ? sideBands[i % 2].items.push(it) : looseNotes.push(it)));
+  const measure = document.createElement("canvas").getContext("2d")!;
+  const need = (it: Item, w: number) => (it.kind === "note" ? noteHeight(measure, it.note, w) : 0);
+  if (sideBands.length) {
+    const load = [0, 0];
+    for (const it of notes) {
+      const side = load[0] <= load[1] ? 0 : 1;
+      sideBands[side].items.push(it);
+      load[side] += need(it, sideBands[side].box.w);
+    }
+  } else looseNotes.push(...notes);
   // Las fotos, repartidas según el sitio libre de cada zona y en orden cronológico (arriba → lados → abajo).
-  const free = bands.map((b) => Math.max(0, b.box.w * b.box.h - b.items.length * 70000));
+  // Si en los lados hay frases, allí no van fotos.
+  const free = bands.map((b) => (b.items.length ? 0 : b.box.w * b.box.h));
   const sum = free.reduce((a, b) => a + b, 0) || 1;
   const quota = free.map((f) => Math.floor((f / sum) * rest.length));
-  for (let k = rest.length - quota.reduce((a, b) => a + b, 0), i = 0; k > 0; k--, i++) quota[[0, bands.length - 1, 1, 2][i % 4] % bands.length]++;
+  // Lo que sobra del reparto: arriba, abajo y, si están libres, los lados.
+  const order = [0, bands.length - 1, 1, 2].filter((i, j, all) => i < bands.length && all.indexOf(i) === j && free[i] > 0);
+  for (let k = rest.length - quota.reduce((a, b) => a + b, 0), i = 0; k > 0 && order.length; k--, i++) quota[order[i % order.length]]++;
   let next = 0;
   bands.forEach((b, i) => {
     b.items.push(...rest.slice(next, next + quota[i]));
@@ -170,6 +196,29 @@ export function makePlan(input: CollageInput, imgs: Map<string, HTMLImageElement
 
   for (const { items, box } of bands) {
     if (!items.length || box.h < 60) continue;
+    if (items.every((it) => it.kind === "note")) {
+      // Columna de frases: cada una tan alta como pida su texto (si no caben, se reparten el alto).
+      const w = box.w * 0.94;
+      const gap = 22;
+      const wanted = items.map((it) => Math.max(w * 0.6, need(it, w)));
+      const room = box.h - gap * (items.length - 1);
+      // Reparto justo: las cortas se quedan con lo que piden y las largas se reparten el resto.
+      const hs = new Array<number>(items.length);
+      let left = room;
+      let k = items.length;
+      for (const i of wanted.map((_, i) => i).sort((a, b) => wanted[a] - wanted[b])) {
+        hs[i] = Math.min(wanted[i], left / k);
+        left -= hs[i];
+        k--;
+      }
+      let y = box.y + Math.max(0, (room - hs.reduce((a, b) => a + b, 0)) / 2);
+      items.forEach((it, i) => {
+        if (it.kind !== "note") return;
+        pieces.push({ type: "note", note: it.note, cx: box.x + box.w / 2, cy: y + hs[i] / 2, w, h: hs[i], rot: r(-3, 3), tape: tape(), color: C.notes[(i + (box.x > W / 2 ? 1 : 0)) % 3] });
+        y += hs[i] + gap;
+      });
+      continue;
+    }
     const g = grid(items.length, box);
     const cw = box.w / g.cols;
     const ch = box.h / g.rows;
@@ -290,10 +339,12 @@ export function renderPiece(p: Piece): HTMLCanvasElement {
     g.fillStyle = C.ink;
     g.textAlign = "center";
     g.textBaseline = "middle";
+    // En la central, el pie se aparta para dejar sitio al corazón.
+    const heart = p.big ? p.w * 0.13 : 0;
     g.font = `700 ${Math.max(18, p.w * 0.085)}px ${hand}`;
-    g.fillText(p.photo.caption, p.w / 2, p.h - 0.1 * p.w, p.w - 2 * m);
+    g.fillText(p.photo.caption, p.w / 2 - heart / 2, p.h - 0.1 * p.w, p.w - 2 * m - heart);
     if (p.big) {
-      g.font = `${p.w * 0.13}px sans-serif`;
+      g.font = `${heart}px sans-serif`;
       g.fillText("❤️", p.w - m * 0.6, p.h - 0.1 * p.w);
     }
   } else {
@@ -311,7 +362,7 @@ export function renderPiece(p: Piece): HTMLCanvasElement {
     // La frase, lo más grande que quepa.
     g.fillStyle = C.ink;
     const maxH = p.h - top - m;
-    let size = p.w * 0.16;
+    let size = p.w * 0.13;
     let lines: string[] = [];
     for (; size > 14; size *= 0.92) {
       g.font = `700 ${size}px ${hand}`;

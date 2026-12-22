@@ -6,6 +6,7 @@ import { Tomatitos } from "@/components/mascot/Tomatitos";
 import { Button, Paper, Shake, Sticker, type ShakeHandle } from "@/components/ui/primitives";
 import { popHearts } from "@/lib/client/confetti";
 import { usePlayer } from "@/lib/client/player-context";
+import { useFitScreen } from "@/lib/client/use-fit-screen";
 import { GiftLock } from "./GiftLock";
 
 type LockState = Extract<ReturnType<typeof usePlayer>["state"], { stage: "lock" }>;
@@ -18,6 +19,7 @@ export function LockScreen({ state }: { state: LockState }) {
   const [sad, setSad] = useState(false); // tras pulsar «NO», los tomatitos se quedan tristes
   const [shakeKey, setShakeKey] = useState(0);
   const [sending, setSending] = useState(false);
+  useFitScreen(true, "lock");
   const card = useRef<ShakeHandle>(null);
   // Avisos a pantalla completa con el fondo oscurecido: el del «NO» se va solo a los 3 s;
   // el del «SÍ» se queda hasta que pasa a las letras.

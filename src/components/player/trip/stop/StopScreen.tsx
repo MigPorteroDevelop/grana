@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { bigCelebration, popSmall } from "@/lib/client/confetti";
 import { usePlayer } from "@/lib/client/player-context";
+import { useFitScreen } from "@/lib/client/use-fit-screen";
 import type { StopView, TripState } from "../types";
 import { ActiveStage } from "./ActiveStage";
 import { RewardStage } from "./RewardStage";
@@ -16,6 +17,9 @@ export function StopScreen({ state, n, onBack }: { state: TripState; n: number; 
   const { act } = usePlayer();
   const [claiming, setClaiming] = useState(false);
   const stop = state.stops.find((s) => s.n === n);
+  // Los retos y la carta de la cena son largos: esos sí se deslizan.
+  const short = !!stop && stop.status !== "unlocked" && !(stop.variant === "dinner" && stop.status === "completed");
+  useFitScreen(short, `${n}:${stop?.status}`);
 
   if (!stop || stop.status === "locked") {
     // Miguel la ha ocultado o reiniciado mientras la miraba.

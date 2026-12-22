@@ -247,15 +247,14 @@ assert.ok(s.stage === "trip" && s.closing?.question && s.closing.postits.length 
 await closing.answerQuestion("Estar contigo");
 await closing.redeemVoucher(3);
 await closing.redeemVoucher(3); // doble toque: no cobra dos veces
-assert.equal(await totalTomatoes(), 86); // 130 → 43 + 43 + 44
-await closing.redeemVoucher(1);
-await closing.redeemVoucher(2);
+assert.equal(await totalTomatoes(), 117); // 130 entre 10 vales → 13 cada uno
+for (let id = 1; id <= 10; id++) await closing.redeemVoucher(id);
 assert.equal(await totalTomatoes(), 0);
 s = await buildPlayerState();
 assert.ok(s.stage === "trip" && s.closing);
 assert.equal(s.closing.score, 130);
 assert.equal(s.closing.question, null);
-assert.deepEqual(s.closing.vouchers.map((v) => v.redeemed), [true, true, true]);
+assert.ok(s.closing.vouchers.length === 10 && s.closing.vouchers.every((v) => v.redeemed));
 assert.deepEqual(s.closing.postits, [{ title: "Lo que más me ha gustado del finde", text: "Estar contigo" }]);
 assert.ok(s.closing.finalMessage.endsWith("Te quiero, tomatita 🍅"));
 step("cofre, tienda, pósits y mensaje final");

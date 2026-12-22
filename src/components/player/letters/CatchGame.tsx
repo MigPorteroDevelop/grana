@@ -13,11 +13,22 @@ type Item = { id: number; x: number; emoji: string; penalty: number; duration: n
 type Phase = "intro" | "playing" | "lost" | "won";
 
 const SPAWN_MS = 480;
-const BAD_RATIO = 0.25; // zanahorias y manzanas
-const GRACE_S = 2; // al empezar, lo que tardan en bajar los primeros
+const BAD_RATIO = 0.4; // zanahorias y manzanas
 
 /** «Atrapa tomatitos»: tocar los tomatitos que caen antes de que se acabe el tiempo. */
-export function CatchGame({ id, prompt, config, onSolved }: { id: number; prompt: string | null; config: Config; onSolved: () => void }) {
+export function CatchGame({
+  id,
+  prompt,
+  config,
+  onSolved,
+  footer,
+}: {
+  id: number;
+  prompt: string | null;
+  config: Config;
+  onSolved: () => void;
+  footer?: React.ReactNode; // «Saltar este juego», si toca (no durante la partida ni una vez ganado)
+}) {
   const { act } = usePlayer();
   const [phase, setPhase] = useState<Phase>("intro");
   const [items, setItems] = useState<Item[]>([]);
@@ -55,10 +66,9 @@ export function CatchGame({ id, prompt, config, onSolved }: { id: number; prompt
     };
   }, [phase, config]);
 
-  // Mínimo un tomatito por segundo: si se queda por detrás (o se acaba el tiempo), a intentarlo otra vez.
-  const elapsed = config.seconds - left;
+  // Solo se pierde si se acaba el tiempo sin llegar (las manzanas y zanahorias restan, no cortan).
   useEffect(() => {
-    if (phase === "playing" && (left === 0 || (elapsed > GRACE_S && scoreRef.current < elapsed))) {
+    if (phase === "playing" && left === 0) {
       const t = setTimeout(() => {
         setPhase("lost");
         setItems([]);
@@ -66,7 +76,7 @@ export function CatchGame({ id, prompt, config, onSolved }: { id: number; prompt
       }, 0);
       return () => clearTimeout(t);
     }
-  }, [phase, left, elapsed, act, id]);
+  }, [phase, left, act, id]);
 
   function start() {
     scoreRef.current = 0;
@@ -124,7 +134,7 @@ export function CatchGame({ id, prompt, config, onSolved }: { id: number; prompt
 
       <div className="flex items-center justify-between rounded-xl bg-paper px-4 py-2 font-black tabular-nums">
         <span>⏱ {left}s</span>
-        <span className={elapsed > GRACE_S && score <= elapsed ? "text-tomato-dark" : "text-tomato"}>
+        <span className="text-tomato">
           {config.good} {score}/{config.target}
         </span>
       </div>
@@ -174,6 +184,7 @@ export function CatchGame({ id, prompt, config, onSolved }: { id: number; prompt
           </div>
         )}
       </div>
+      {(phase === "intro" || phase === "lost") && footer}
     </div>
   );
 }

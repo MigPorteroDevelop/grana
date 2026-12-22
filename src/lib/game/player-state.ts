@@ -1,6 +1,6 @@
 import "server-only";
 import { chestState, QUESTION_ID, SEEN_ID } from "./closing";
-import { challengePhoto, collagePhotos, photosOpen, signPaths } from "./photos";
+import { challengePhoto, collagePhotos, freePhotoOpen, signPaths } from "./photos";
 import { isMinigame, canGuessDestination, nextOpenChallenge } from "./phase0";
 import { totalTomatoes } from "./points";
 import { playerChannel } from "./realtime";
@@ -229,7 +229,7 @@ export async function buildPlayerState() {
     guess: { prompt: common.guess_prompt, skip: common.guess_skip },
     stops: views,
     lastLink: chest === "locked" ? (lastCompleted?.link_text ?? null) : null,
-    freePhoto: photosOpen(states),
+    freePhoto: freePhotoOpen(stops, states, photos),
   };
 
   async function buildClosing() {

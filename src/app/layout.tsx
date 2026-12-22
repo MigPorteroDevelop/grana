@@ -36,7 +36,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${caveat.variable} ${nunito.variable} h-full antialiased`}>
-      <body className="min-h-full">
+      <body className="min-h-full overflow-x-clip">
         <div className="relative mx-auto min-h-dvh w-full max-w-[480px]">{children}</div>
       </body>
     </html>

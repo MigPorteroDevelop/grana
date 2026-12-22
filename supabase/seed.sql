@@ -38,7 +38,7 @@ insert into content (key, value) values
 }$j$::jsonb),
 
 ('simon_game', $j${
-  "length": 8,
+  "length": 10,
   "start": "¡Empezar!",
   "retry": "¡Casi! Prueba otra vez 💪",
   "retry_button": "Otra vez"
@@ -425,8 +425,15 @@ on conflict (id) do update set
 -- cost: lo que pagó al canjearlo. El precio se calcula solo (su total entre los tres).
 insert into vouchers (id, cost, text) values
   (1, 0, $$un masaje$$),
-  (2, 0, $$ella elige peli y cena una noche$$),
-  (3, 0, $$una ruta en moto donde ella diga$$)
+  (2, 0, $$tú eliges peli y cena una noche$$),
+  (3, 0, $$una ruta en moto donde tú digas$$),
+  (4, 0, $$una sesión de apapachos$$),
+  (5, 0, $$un desayuno en la cama$$),
+  (6, 0, $$una cena hecha por mí, la que tú elijas$$),
+  (7, 0, $$un plan sorpresa organizado por mí$$),
+  (8, 0, $$una escapada de un día donde tú digas$$),
+  (9, 0, $$una noche de juegos de mesa o videojuegos$$),
+  (10, 0, $$un comodín, un sí a lo que tú pidas$$)
 on conflict (id) do update set text = excluded.text;
 
 -- ───────────────────────── Estado inicial ─────────────────────────
