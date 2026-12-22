@@ -94,23 +94,18 @@ function Tomato({
   );
 }
 
+const REST: TargetAndTransition = { x: 0, y: 0, rotate: 0, scale: 1, transition: { duration: 0.2 } };
+const LOOPS = new Set<Anim>(["idle", "bounce", "dance"]);
+
 const ANIMS: Record<Anim, { him: TargetAndTransition; her: TargetAndTransition }> = {
-  idle: {
-    him: { y: [0, -2, 0], transition: { duration: 2.4, repeat: Infinity } },
-    her: { y: [0, -2, 0], transition: { duration: 2.4, repeat: Infinity, delay: 0.3 } },
-  },
-  bounce: {
-    him: { y: [0, -10, 0], transition: { duration: 0.5, repeat: Infinity, repeatDelay: 0.2 } },
-    her: { y: [0, -10, 0], transition: { duration: 0.5, repeat: Infinity, repeatDelay: 0.2, delay: 0.15 } },
-  },
+  // Las que no paran van en CSS (globals.css, .tm-*): aquí solo se deja todo en su sitio.
+  idle: { him: REST, her: REST },
+  bounce: { him: REST, her: REST },
   no: {
     him: { rotate: [0, -10, 10, -8, 8, 0], transition: { duration: 0.7 } },
     her: { rotate: [0, 10, -10, 8, -8, 0], transition: { duration: 0.7 } },
   },
-  dance: {
-    him: { rotate: [-8, 8], y: [0, -6, 0], transition: { duration: 0.45, repeat: Infinity, repeatType: "reverse" } },
-    her: { rotate: [8, -8], y: [0, -6, 0], transition: { duration: 0.45, repeat: Infinity, repeatType: "reverse" } },
-  },
+  dance: { him: REST, her: REST },
   clap: {
     him: { scale: [1, 1.08, 1], transition: { duration: 0.3, repeat: 3 } },
     her: { scale: [1, 1.08, 1], transition: { duration: 0.3, repeat: 3, delay: 0.1 } },
@@ -133,6 +128,7 @@ export function Tomatitos({
   className?: string;
 }) {
   const a = ANIMS[anim];
+  const loop = LOOPS.has(anim) ? `tm-${anim}` : "";
   const sunglasses = extra === "sunglasses";
   return (
     <svg viewBox="0 0 200 130" className={className} role="img" aria-label="Los tomatitos">
@@ -147,11 +143,11 @@ export function Tomatitos({
           <path d="M0 10 h38" />
         </g>
       )}
-      <motion.g style={{ originX: "55px", originY: "110px" }} animate={a.him}>
+      <motion.g className={`tm-him ${loop}`} style={{ originX: "55px", originY: "110px" }} animate={a.him}>
         <Tomato cx={55} cy={74} r={40} mood={mood} sunglasses={sunglasses} />
         {extra === "medal" && <Medal cx={55} cy={110} />}
       </motion.g>
-      <motion.g style={{ originX: "145px", originY: "110px" }} animate={a.her}>
+      <motion.g className={`tm-her ${loop}`} style={{ originX: "145px", originY: "110px" }} animate={a.her}>
         <Tomato cx={145} cy={78} r={35} mood={mood} bow sunglasses={sunglasses} />
         {extra === "medal" && <Medal cx={145} cy={110} />}
       </motion.g>

@@ -126,9 +126,7 @@ function ChallengeCard({ c, tilt, onOpen }: { c: LetterChallenge; tilt: number; 
       disabled={!isOpen}
       onClick={onOpen}
       whileTap={isOpen ? { scale: 0.96 } : undefined}
-      animate={isOpen ? { scale: [1, 1.03, 1] } : undefined}
-      transition={isOpen ? { duration: 1.6, repeat: Infinity } : undefined}
-      className="text-left disabled:cursor-default"
+      className={`text-left disabled:cursor-default ${isOpen ? "anim-pulse-tiny" : ""}`}
     >
       <Paper tape={c.id} tilt={tilt} className={`flex h-[clamp(3.1rem,calc((100svh-25rem)/4),7rem)] flex-col justify-between !px-4 !py-[clamp(0.25rem,1.6svh,1rem)] [@media(max-height:760px)]:flex-row [@media(max-height:760px)]:items-center ${isOpen ? "ring-4 ring-tomato/40" : ""}`}>
         <div className="flex items-center justify-between gap-2">

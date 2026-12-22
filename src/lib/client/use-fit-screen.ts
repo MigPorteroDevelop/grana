@@ -19,15 +19,27 @@ export function useFitScreen(active: boolean, key: unknown) {
     if (!active) return;
     let scale = 1;
     let frame = 0;
+    let gaveUp = false;
     const set = (s: number) => {
       scale = s;
       root.style.fontSize = s === 1 ? "" : `${s * 100}%`;
     };
-    const overflow = () => root.scrollHeight - window.innerHeight > 0;
+    // El alto real del contenido, sin contar lo que se mueve en una animación (las transformaciones
+    // no cuentan en offsetHeight): si no, el sobre del premio al abrirse parecería no caber.
+    const overflow = () => {
+      const main = document.querySelector("main");
+      return (main ? main.offsetHeight : root.scrollHeight) - window.innerHeight > 0;
+    };
     const fit = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        if (gaveUp) return;
         while (overflow() && scale - STEP >= MIN) set(+(scale - STEP).toFixed(2));
+        // Ni encogida cabe (una parada con varios retos): tamaño normal y scroll, sin encoger para nada.
+        if (overflow()) {
+          gaveUp = true;
+          set(1);
+        }
       });
     };
     // Solo si cambia el ancho (girar el móvil); el alto cambia al esconderse la barra del navegador.
@@ -35,6 +47,7 @@ export function useFitScreen(active: boolean, key: unknown) {
     const refit = () => {
       if (window.innerWidth === width) return fit();
       width = window.innerWidth;
+      gaveUp = false;
       set(1);
       fit();
     };

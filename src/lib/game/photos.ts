@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { GameError } from "./errors";
+import { notifyPlayer } from "./realtime";
 import { db, deletePhotos, getGame, getPhotos, getStops, getStopStates, must } from "./repo";
 import { STOP_IDS, type PhotoRow, type StopRow, type StopStateRow } from "./types";
 
@@ -112,6 +113,18 @@ export async function finishPhoto(p: {
   );
   // Un reto, una foto: si la cambia, la anterior se borra.
   if (c) await deletePhotos(photos.filter((x) => x.kind === "challenge" && x.stop_id === stop!.id && x.challenge_id === c.id));
+  return { ok: true as const };
+}
+
+/**
+ * Borrar una foto libre (desde «Mis fotos 🗂️» de ella o desde el panel). Las de los retos no: esas
+ * se cambian en su parada. Sale del collage y de la descarga, y deja hueco para otra.
+ */
+export async function deleteFreePhoto(id: string, fromPanel = false) {
+  const p = (await getPhotos()).find((x) => x.id === id);
+  if (p && p.kind !== "free") throw new GameError("not_allowed", "Solo se borran fotos libres");
+  if (p) await deletePhotos([p]);
+  if (fromPanel) await notifyPlayer();
   return { ok: true as const };
 }
 

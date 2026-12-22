@@ -1,7 +1,7 @@
 import "server-only";
 import { CHEST_ID, chestState, QUESTION_ID, SEEN_ID } from "./closing";
 import { nextOpenChallenge } from "./phase0";
-import { collagePhotos } from "./photos";
+import { collagePhotos, signPaths } from "./photos";
 import { totalTomatoes } from "./points";
 import {
   getAnswers,
@@ -142,6 +142,7 @@ export async function buildAdminState() {
     photoCount: photos.length,
     // Para «Descargar todas las fotos»: originales con su nombre de archivo.
     photos: photos.length ? (await collagePhotos()).map((p) => ({ original: p.original, fileName: p.fileName })) : [],
+    freePhotos: await freeThumbs(),
     lastVisitAt: game.last_visit_at,
     chest: {
       state: chestState(answers),
@@ -159,3 +160,15 @@ export async function buildAdminState() {
 }
 
 export type AdminState = Awaited<ReturnType<typeof buildAdminState>>;
+
+/** Sus fotos libres en miniatura, la última primero, para poder borrarlas desde el panel. */
+async function freeThumbs() {
+  const free = (await getPhotos())
+    .filter((p) => p.kind === "free")
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const signed = await signPaths(free.map((p) => p.thumb_path));
+  return free.flatMap((p) => {
+    const url = p.thumb_path && signed.get(p.thumb_path);
+    return url ? [{ id: p.id, url, at: p.created_at }] : [];
+  });
+}

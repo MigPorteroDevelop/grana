@@ -181,7 +181,7 @@ insert into stops (
 -- ── Viernes ──
 ('piso', 1, 1, 'viernes', 'Viernes', 1, 'fixed', 'Nuestro castillo', 'Llegada al piso', '🏠', 10, 0,
   null, null, null,
-  array['castillo'], $$¡Hemos llegado! 🗝️ Pídeme la palabra secreta para entrar en nuestro castillo.$$, null,
+  array['nidito'], $$¡Hemos llegado! 🗝️ Pídeme la palabra secreta para entrar en nuestro castillo.$$, null,
   $$Bienvenida a nuestro castillo para este finde 🍅$$,
   $$Mira por la ventana… esas son nuestras vistas hasta el domingo.$$,
   $j$[

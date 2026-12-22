@@ -12,7 +12,7 @@ import {
   toggleSuitcase,
 } from "@/lib/game/phase0";
 import { answerQuestion, closingSeen, openChest, redeemVoucher } from "@/lib/game/closing";
-import { finishPhoto, PHOTO_MIMES, startPhoto } from "@/lib/game/photos";
+import { deleteFreePhoto, finishPhoto, PHOTO_MIMES, startPhoto } from "@/lib/game/photos";
 import { buildPlayerState } from "@/lib/game/player-state";
 import {
   claimReward,
@@ -46,6 +46,7 @@ const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("closingAnswer"), value: text }),
   z.object({ action: z.literal("redeem"), id: z.number().int() }),
   z.object({ action: z.literal("photoStart"), mime: z.enum(PHOTO_MIMES) }),
+  z.object({ action: z.literal("photoDelete"), id: z.string().uuid() }),
   z.object({
     action: z.literal("photoDone"),
     id: z.uuid(),
@@ -96,6 +97,8 @@ async function run(a: PlayAction) {
       return answerQuestion(a.value);
     case "redeem":
       return redeemVoucher(a.id);
+    case "photoDelete":
+      return deleteFreePhoto(a.id);
     case "photoStart":
       return startPhoto(a.mime);
     case "photoDone":

@@ -6,7 +6,11 @@ import { Button, Sheet } from "@/components/ui/primitives";
 import { CameraView, canUseCameraView } from "./CameraView";
 
 /** Menú «cámara o galería». `open()` lo abre y `ui` se pinta en cualquier sitio (va aparte, en el body). */
-export function usePhotoSource(onFiles: (files: File[]) => void, multiple = false) {
+export function usePhotoSource(
+  onFiles: (files: File[]) => void,
+  multiple = false,
+  extra?: { label: string; onClick: () => void }, // una opción más en el menú (las fotos libres: «Mis fotos 🗂️»)
+) {
   const [menu, setMenu] = useState(false);
   const [camera, setCamera] = useState(false);
   const noView = useRef(false); // sin permiso o sin cámara dentro de la web: se usa la del móvil
@@ -43,6 +47,18 @@ export function usePhotoSource(onFiles: (files: File[]) => void, multiple = fals
                 >
                   Elegir de la galería 🖼️
                 </Button>
+                {extra && (
+                  <Button
+                    variant="secondary"
+                    className="min-h-12 !text-lg"
+                    onClick={() => {
+                      setMenu(false);
+                      extra.onClick();
+                    }}
+                  >
+                    {extra.label}
+                  </Button>
+                )}
               </div>
             </Sheet>
             {camera && (

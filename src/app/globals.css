@@ -35,3 +35,75 @@ select {
 [data-decor]:not([data-placed]) {
   opacity: 0 !important;
 }
+
+/* Animaciones que se repiten sin parar: en CSS, para que las mueva la tarjeta gráfica y no
+   den tirones cuando la página está ocupada con otra cosa. */
+@keyframes float-bob {
+  0%, 100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-14px) rotate(8deg); }
+}
+.anim-float { animation: float-bob 6s ease-in-out infinite; will-change: transform; }
+
+@keyframes twinkle {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(-8px); opacity: 1; }
+}
+.anim-twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+
+@keyframes pulse-12 { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes pulse-6 { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes pulse-3 { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+.anim-pulse { animation: pulse-12 1.4s ease-in-out infinite; }
+.anim-pulse-fast { animation: pulse-12 0.9s ease-in-out infinite; }
+.anim-pulse-soft { animation: pulse-6 1.4s ease-in-out infinite; }
+.anim-pulse-tiny { animation: pulse-3 1.6s ease-in-out infinite; }
+
+@keyframes wobble-3 { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.anim-wobble { display: inline-block; animation: wobble-3 1.6s ease-in-out infinite; }
+
+/* El cofre cerrado se sacude un poco y descansa */
+@keyframes shake-rest {
+  0% { transform: rotate(0); }
+  10% { transform: rotate(-3deg); }
+  20% { transform: rotate(3deg); }
+  30% { transform: rotate(-2deg); }
+  43%, 100% { transform: rotate(0); }
+}
+.anim-shake-rest { animation: shake-rest 2.1s ease-in-out infinite; }
+
+@keyframes glow-gold {
+  0%, 100% { filter: drop-shadow(0 0 0 #f6c445); }
+  50% { filter: drop-shadow(0 0 10px #f6c445); }
+}
+.anim-glow { animation: glow-gold 1.6s ease-in-out infinite; }
+
+/* Los tomatitos (las animaciones que no paran; el resto sigue en Framer) */
+@keyframes tm-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes tm-bounce { 0%, 71.4%, 100% { transform: translateY(0); } 35.7% { transform: translateY(-10px); } }
+@keyframes tm-dance-him {
+  0% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-6px) rotate(0); }
+  100% { transform: translateY(0) rotate(8deg); }
+}
+@keyframes tm-dance-her {
+  0% { transform: translateY(0) rotate(8deg); }
+  50% { transform: translateY(-6px) rotate(0); }
+  100% { transform: translateY(0) rotate(-8deg); }
+}
+.tm-him, .tm-her { transform-box: view-box; }
+.tm-him { transform-origin: 55px 110px; }
+.tm-her { transform-origin: 145px 110px; }
+.tm-idle.tm-him { animation: tm-idle 2.4s ease-in-out infinite; }
+.tm-idle.tm-her { animation: tm-idle 2.4s ease-in-out 0.3s infinite; }
+.tm-bounce.tm-him { animation: tm-bounce 0.7s ease-in-out infinite; }
+.tm-bounce.tm-her { animation: tm-bounce 0.7s ease-in-out 0.15s infinite; }
+.tm-dance.tm-him { animation: tm-dance-him 0.45s ease-in-out infinite alternate; }
+.tm-dance.tm-her { animation: tm-dance-her 0.45s ease-in-out infinite alternate; }
+
+/* El camino rojo del mapa se dibuja solo (la duración la pone el mapa) */
+@keyframes draw-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.anim-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw-line var(--draw, 0.9s) ease-in-out forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-float, .anim-twinkle { animation: none; }
+}

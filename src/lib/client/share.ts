@@ -1,12 +1,11 @@
 "use client";
 
 /**
- * Guarda una imagen. En el móvil abre el menú de compartir (galería, correo, WhatsApp…);
- * en el ordenador, o si no se puede compartir, la descarga.
+ * Guarda una imagen en el móvil. En iPhone, con el menú de compartir («Guardar imagen»), porque una
+ * descarga iría a Archivos y no a Fotos. En Android y en el ordenador, descarga directa.
  */
 export async function saveImage(file: File) {
-  const mobile = window.matchMedia("(pointer: coarse)").matches;
-  if (mobile && navigator.canShare?.({ files: [file] })) {
+  if (isIOS() && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
       return;
@@ -26,8 +25,8 @@ export type DownloadPhoto = { original: string; fileName: string };
 
 /**
  * «Descargar todas las fotos» (sección 10.3), en resolución original.
- * Móvil: el menú de compartir con todas a la vez («Guardar imágenes»); si no se puede, una a una.
- * Ordenador: un .zip.
+ * iPhone: el menú de compartir con todas a la vez («Guardar imágenes»), la única forma de que vayan a Fotos.
+ * Android: descarga directa, una a una, sin menú. Ordenador: un .zip.
  */
 export async function saveAllPhotos(photos: DownloadPhoto[], zipName = "la_ruta_de_los_tomatitos.zip") {
   if (!photos.length) return;
@@ -39,7 +38,7 @@ export async function saveAllPhotos(photos: DownloadPhoto[], zipName = "la_ruta_
   );
   const mobile = window.matchMedia("(pointer: coarse)").matches;
   if (mobile) {
-    if (navigator.canShare?.({ files })) {
+    if (isIOS() && navigator.canShare?.({ files })) {
       try {
         await navigator.share({ files });
         return;

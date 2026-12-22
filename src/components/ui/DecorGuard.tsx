@@ -88,11 +88,15 @@ function check() {
   const solids = readSolids();
   const doc = document.documentElement;
   const column = Math.min(doc.clientWidth, 480);
+  // Hasta donde llega el contenido (no los adornos, que si no se empujarían solos hacia abajo
+  // y crearían scroll donde no lo hay).
+  const main = document.querySelector("main");
+  const bottom = Math.max(doc.clientHeight, main ? main.getBoundingClientRect().bottom + window.scrollY : doc.scrollHeight);
   const page: Box = {
     l: (doc.clientWidth - column) / 2,
     t: 0,
     r: (doc.clientWidth + column) / 2,
-    b: doc.scrollHeight,
+    b: bottom,
   };
 
   // Primero las pegatinas fijas; los iconos que flotan se reparten el hueco que quede.
@@ -143,12 +147,12 @@ function check() {
     const now = spots.get(el);
     const spot =
       now && now !== HOME
-        ? free(HOME, 6) // con margen, para que no vaya y venga
+        ? free(HOME, 6) && inside(at(HOME, 0)) // con margen, para que no vaya y venga
           ? HOME
           : free(now, 1) && inside(at(now, 0))
             ? now
             : search()
-        : free(HOME, 0)
+        : free(HOME, 0) && inside(at(HOME, 0))
           ? HOME
           : search();
 
@@ -166,18 +170,52 @@ function check() {
 
 export function DecorGuard() {
   useEffect(() => {
+    // Antes se recolocaba todo cada 400 ms, sin parar: en iPhone daba tirones. Ahora solo cuando cambia
+    // la pantalla (contenido o tamaño), y otra vez al acabar las animaciones de entrada que traiga ese cambio.
     let frame = 0;
+    const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(check);
     };
-    run();
-    const id = setInterval(run, 400);
-    window.addEventListener("resize", run);
+    // Como mucho una vez cada 250 ms aunque lleguen muchos cambios seguidos (escribir, animaciones…).
+    let last = 0;
+    let trailing: ReturnType<typeof setTimeout> | undefined;
+    const throttled = () => {
+      const wait = 250 - (performance.now() - last);
+      if (wait <= 0) {
+        last = performance.now();
+        run();
+      } else if (!trailing) {
+        trailing = setTimeout(() => {
+          trailing = undefined;
+          last = performance.now();
+          run();
+        }, wait);
+      }
+    };
+    const changed = () => {
+      timers.splice(0).forEach(clearTimeout);
+      throttled();
+      for (const ms of [450, 1200, 2600]) timers.push(setTimeout(run, ms));
+    };
+    changed();
+    // Pantallas que cambian (entra o sale contenido, cambia un texto o una clase). Los estilos no: las
+    // animaciones los tocan en cada fotograma, y lo que cambia de tamaño ya lo ve el ResizeObserver.
+    const mo = new MutationObserver((list) => {
+      if (list.some((m) => !(m.target as Element).closest?.("[data-decor]"))) changed();
+    });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+    const ro = new ResizeObserver(changed);
+    ro.observe(document.body);
+    window.addEventListener("resize", changed);
     return () => {
       cancelAnimationFrame(frame);
-      clearInterval(id);
-      window.removeEventListener("resize", run);
+      timers.forEach(clearTimeout);
+      clearTimeout(trailing);
+      mo.disconnect();
+      ro.disconnect();
+      window.removeEventListener("resize", changed);
     };
   }, []);
   return null;

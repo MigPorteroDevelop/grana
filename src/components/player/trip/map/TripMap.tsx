@@ -145,7 +145,7 @@ export function TripMap({
   }, [keysSig, target]);
 
   return (
-    <main className="relative flex min-h-dvh flex-col gap-5 px-4 pt-16 pb-10">
+    <main className="relative flex min-h-dvh flex-col gap-5 px-4 pt-16 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <HandTitle className="self-start">Nuestra ruta</HandTitle>
 
       {/* Hasta el viernes (sección 3.7) */}
@@ -160,22 +160,22 @@ export function TripMap({
         </Paper>
       )}
 
-      <div ref={box} className="relative px-1 py-4">
+      <div ref={box} className="relative px-1 pt-4 pb-1">
         <MapBackdrop />
         <MarginDoodles />
 
         {path && (
           <svg aria-hidden data-bg className="pointer-events-none absolute inset-0" width={path.w} height={path.h}>
             <path data-line d={path.rest} fill="none" stroke="#e5432f" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" opacity="0.45" />
-            <motion.path
+            <path
               d={path.done}
+              pathLength={1}
               fill="none"
               stroke="#e5432f"
               strokeWidth="4"
               strokeLinecap="round"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: drawSecs, ease: "easeInOut" }}
+              className="anim-draw"
+              style={{ "--draw": `${drawSecs}s` } as React.CSSProperties}
             />
           </svg>
         )}
@@ -201,9 +201,7 @@ export function TripMap({
                   style={{ paddingRight: row.kind === "stop" ? Math.max(0, -row.wiggle) : 0 }}
                 >
                   {here && (
-                    <motion.div layoutId="walkers" className="w-24" transition={{ type: "spring", stiffness: 70, damping: 14 }}>
-                      <Tomatitos anim={anyLive ? "bounce" : "idle"} className="w-full" />
-                    </motion.div>
+                    <Walkers anim={anyLive ? "bounce" : "idle"} />
                   )}
                   {here && !anyLive && state.lastLink && spot === target && (
                     <motion.p
@@ -295,11 +293,9 @@ function StopNode({
       type="button"
       disabled={!tappable}
       onClick={onOpen}
-      animate={live ? { scale: [1, 1.12, 1] } : undefined}
-      transition={live ? { duration: 1.4, repeat: Infinity } : undefined}
       whileTap={tappable ? { scale: 0.92 } : undefined}
       aria-label={live ? "¡Aquí!" : done ? stop.name : "???"}
-      className={`relative grid size-16 place-items-center rounded-full border-[3px] text-3xl shadow-md disabled:cursor-default ${
+      className={`relative grid size-16 place-items-center rounded-full border-[3px] text-3xl shadow-md disabled:cursor-default ${live ? "anim-pulse" : ""} ${
         done ? "border-leaf bg-white" : live ? "border-white bg-tomato shadow-tomato/40" : "border-white bg-[#cfc6b8]"
       }`}
     >
@@ -313,15 +309,50 @@ function StopNode({
   );
 }
 
+// Dónde estaban dibujados los tomatitos (en la página), para que caminen desde ahí.
+let lastWalkers: { x: number; y: number } | null = null;
+
+/** Los tomatitos sobre el camino. Al cambiar de parada se pintan en la nueva y se deslizan desde
+ *  la vieja con una animación del navegador (Web Animations, en la tarjeta gráfica): no se para
+ *  aunque la página esté ocupada midiendo o bajando. */
+function Walkers({ anim }: { anim: "bounce" | "idle" }) {
+  const el = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = el.current;
+    if (!node) return;
+    const where = () => {
+      const r = node.getBoundingClientRect();
+      return { x: r.left + window.scrollX, y: r.top + window.scrollY };
+    };
+    const now = where();
+    const from = lastWalkers;
+    lastWalkers = now;
+    // Al irse se apunta dónde estaban justo entonces (el mapa puede haberse movido mientras tanto).
+    const leave = () => {
+      if (node.isConnected) lastWalkers = where();
+    };
+    if (!from) return leave;
+    const dx = from.x - now.x;
+    const dy = from.y - now.y;
+    if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return leave;
+    const secs = Math.min(1.6, Math.max(0.8, Math.hypot(dx, dy) / 260));
+    // Sin cancelarla al desmontar: si el nodo desaparece, se va con él.
+    node.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }], {
+      duration: secs * 1000,
+      easing: "cubic-bezier(0.45, 0, 0.25, 1)",
+    });
+    return leave;
+  }, []);
+  return (
+    <div ref={el} className="w-24 will-change-transform">
+      <Tomatitos anim={anim} className="w-full" />
+    </div>
+  );
+}
+
 function HereLabel() {
   return (
-    <motion.span
-      animate={{ rotate: [-3, 3, -3] }}
-      transition={{ duration: 1.6, repeat: Infinity }}
-      className="font-hand text-3xl font-bold text-tomato"
-    >
-      ¡Aquí!
-    </motion.span>
+    <span className="anim-wobble font-hand text-3xl font-bold text-tomato">¡Aquí!</span>
   );
 }
 

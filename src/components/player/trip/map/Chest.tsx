@@ -7,10 +7,8 @@ export function Chest({ open = false, glow = false, className = "" }: { open?: b
   return (
     <motion.svg
       viewBox="0 0 64 56"
-      className={className}
+      className={`${className} ${glow ? "anim-glow" : ""}`}
       aria-hidden
-      animate={glow ? { filter: ["drop-shadow(0 0 0px #f6c445)", "drop-shadow(0 0 10px #f6c445)", "drop-shadow(0 0 0px #f6c445)"] } : undefined}
-      transition={glow ? { duration: 1.6, repeat: Infinity } : undefined}
     >
       {/* Cuerpo */}
       <rect x="6" y="24" width="52" height="28" rx="4" fill="#a8643a" stroke="#3b2a20" strokeWidth="3" />

@@ -139,7 +139,7 @@ export default function TripApp({ state, justRevealed }: { state: TripState; jus
         {view.name === "stop" && <StopScreen state={state} n={view.n} onBack={() => go({ name: "map" })} />}
       </motion.div>
     </AnimatePresence>
-    {state.freePhoto && <FreePhotoButton />}
+    {state.freePhoto && <FreePhotoButton photos={state.freePhotos ?? []} />}
     </>
   );
 }

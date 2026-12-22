@@ -17,8 +17,8 @@ export function StopScreen({ state, n, onBack }: { state: TripState; n: number; 
   const { act } = usePlayer();
   const [claiming, setClaiming] = useState(false);
   const stop = state.stops.find((s) => s.n === n);
-  // Los retos y la carta de la cena son largos: esos sí se deslizan.
-  const short = !!stop && stop.status !== "unlocked" && !(stop.variant === "dinner" && stop.status === "completed");
+  // Todo se ajusta si cabe encogido; si no (varios retos), se desliza. La carta de la cena, siempre larga.
+  const short = !!stop && !(stop.variant === "dinner" && stop.status === "completed");
   useFitScreen(short, `${n}:${stop?.status}`);
 
   if (!stop || stop.status === "locked") {

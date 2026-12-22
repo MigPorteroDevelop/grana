@@ -127,7 +127,7 @@ export async function buildPlayerState() {
     ...stops.filter((s) => states.get(s.id)?.status !== "hidden" && states.get(s.id)?.status !== "locked").map((s) => s.ord),
   );
 
-  const signed = await signPaths(photos.filter((p) => p.kind === "challenge").map((p) => p.thumb_path));
+  const signed = await signPaths(photos.map((p) => p.thumb_path));
   const photoOf = (stopId: string, challengeId: string) => {
     const p = challengePhoto(photos, stopId, challengeId);
     const url = p?.thumb_path && signed.get(p.thumb_path);
@@ -230,6 +230,14 @@ export async function buildPlayerState() {
     stops: views,
     lastLink: chest === "locked" ? (lastCompleted?.link_text ?? null) : null,
     freePhoto: freePhotoOpen(stops, states, photos),
+    // «Mis fotos 🗂️»: sus fotos libres, la última primero, para borrar las que no le gusten.
+    freePhotos: photos
+      .filter((p) => p.kind === "free")
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .flatMap((p) => {
+        const url = p.thumb_path && signed.get(p.thumb_path);
+        return url ? [{ id: p.id, url }] : [];
+      }),
   };
 
   async function buildClosing() {

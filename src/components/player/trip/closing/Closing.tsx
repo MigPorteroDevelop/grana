@@ -110,11 +110,13 @@ function ChestStep({ intro, onDone }: { intro: { text: string; button: string };
     <>
       <p className="px-2 text-center font-hand text-[2.4rem] leading-tight font-bold text-tomato">{intro.text}</p>
       <motion.div
-        animate={open ? { scale: [1, 1.15, 1.05] } : { rotate: [0, -3, 3, -2, 0] }}
-        transition={open ? { duration: 0.6 } : { duration: 0.9, repeat: Infinity, repeatDelay: 1.2 }}
+        animate={open ? { scale: [1, 1.15, 1.05] } : undefined}
+        transition={{ duration: 0.6 }}
         className="w-[clamp(8rem,28svh,14rem)]"
       >
-        <Chest open={open} glow={!open} className="w-full overflow-visible" />
+        <div className={open ? "" : "anim-shake-rest"}>
+          <Chest open={open} glow={!open} className="w-full overflow-visible" />
+        </div>
       </motion.div>
       {open ? (
         <motion.div initial={{ opacity: 0, y: -60, scale: 0.4 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 160, damping: 11 }} className="w-[clamp(7rem,24svh,13rem)]">

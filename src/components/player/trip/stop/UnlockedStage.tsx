@@ -51,13 +51,15 @@ export function UnlockedStage({ stop, onClaim, claiming }: { stop: StopView; onC
           {stop.canClaim && (
             <motion.div
               initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: [1, 1.06, 1] }}
-              transition={{ scale: { duration: 1.4, repeat: Infinity }, opacity: { duration: 0.3 } }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.3 }}
               className="self-center"
             >
-              <Button onClick={onClaim} disabled={claiming} className="min-h-16 px-10 text-2xl">
-                Ábrelo ahora 💌
-              </Button>
+              <div className="anim-pulse-soft">
+                <Button onClick={onClaim} disabled={claiming} className="min-h-16 px-10 text-2xl">
+                  Ábrelo ahora 💌
+                </Button>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 
 // Iconos que flotan despacio por los bordes. Antes de la revelación SOLO adornos permitidos
@@ -17,7 +16,6 @@ const SPOTS = [
 ];
 
 export function FloatingDecor({ icons = PRE_REVEAL_ICONS }: { icons?: string[] }) {
-  const reduce = useReducedMotion();
   // Van pegados a la página (no a la pantalla): se repite el grupo por cada pantalla de alto.
   const [pages, setPages] = useState(1);
   useEffect(() => {
@@ -36,16 +34,20 @@ export function FloatingDecor({ icons = PRE_REVEAL_ICONS }: { icons?: string[] }
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 mx-auto max-w-[480px]">
       {spots.map((pos, i) => (
-        <motion.span
+        <span
           key={i}
           data-decor="float"
           className="absolute text-2xl opacity-40 select-none"
           style={pos}
-          animate={reduce ? undefined : { y: [0, -14, 0], rotate: [-8, 8, -8] }}
-          transition={{ duration: 6 + (i % 6), repeat: Infinity, ease: "easeInOut", delay: (i % 6) * 0.7 }}
         >
-          {icons[i % icons.length]}
-        </motion.span>
+          {/* El vaivén va en un hijo: el padre lo mueve el vigilante de adornos (translate y scale). */}
+          <span
+            className="anim-float inline-block"
+            style={{ animationDuration: `${6 + (i % 6)}s`, animationDelay: `${(i % 6) * 0.7}s` }}
+          >
+            {icons[i % icons.length]}
+          </span>
+        </span>
       ))}
     </div>
   );

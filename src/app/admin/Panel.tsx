@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { saveAllPhotos } from "@/lib/client/share";
 import type { AdminState, AdminStop } from "@/lib/game/admin-state";
 import type { AdminAction } from "@/app/api/admin/action/route";
@@ -107,6 +107,26 @@ export function Panel({
   error: string | null;
   onDismissError: () => void;
 }) {
+  // Al abrir el panel, baja solo hasta donde va ella: la parada en curso; si no hay, la Fase 0 mientras
+  // no la haya terminado, o la siguiente pendiente. Solo la primera vez, para no moverle la pantalla luego.
+  const scrolled = useRef(false);
+  useEffect(() => {
+    if (scrolled.current) return;
+    scrolled.current = true;
+    const next = state.stops.find((s) => s.status === "locked");
+    const target = state.current
+      ? `stop-${state.current.id}`
+      : !state.phase0.revealedAt
+        ? "fase0"
+        : next
+          ? `stop-${next.id}`
+          : null;
+    const el = target && document.getElementById(target);
+    if (!el) return;
+    const sticky = document.getElementById("en-curso")?.offsetHeight ?? 0;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - sticky - 16 });
+  }, [state]);
+
   return (
     <main className="flex flex-col gap-4 p-3 pb-16">
       <CurrentCard state={state} act={act} busy={busy} />
@@ -140,7 +160,9 @@ export function Panel({
         </Btn>
       </Card>
 
-      <Phase0Card p={state.phase0} act={act} busy={busy} />
+      <div id="fase0">
+        <Phase0Card p={state.phase0} act={act} busy={busy} />
+      </div>
 
       {PHASES.map(({ phase, title }) => (
         <div key={phase} className="flex flex-col gap-3">
@@ -148,7 +170,9 @@ export function Panel({
           {state.stops
             .filter((s) => s.phase === phase)
             .map((s) => (
-              <StopCard key={s.id} stop={s} state={state} act={act} busy={busy} />
+              <div key={s.id} id={`stop-${s.id}`}>
+                <StopCard stop={s} state={state} act={act} busy={busy} />
+              </div>
             ))}
         </div>
       ))}
@@ -187,6 +211,7 @@ export function Panel({
 
       <Card title="Fotos">
         <PhotosBtn photos={state.photos} />
+        <FreePhotos photos={state.freePhotos} act={act} busy={busy} />
       </Card>
 
       <DangerZone act={act} busy={busy} />
@@ -211,7 +236,7 @@ function CurrentCard({ state, act, busy }: { state: AdminState; act: Act; busy: 
   const target = current ?? next;
 
   return (
-    <section className="sticky top-2 z-10 rounded-2xl bg-tomato px-3 py-2.5 text-white shadow-lg">
+    <section id="en-curso" className="sticky top-2 z-10 rounded-2xl bg-tomato px-3 py-2.5 text-white shadow-lg">
       {!target ? (
         <>
           <p className="py-4 text-center font-hand text-3xl">Ruta terminada 🏆</p>
@@ -497,6 +522,32 @@ function PhotosBtn({ photos }: { photos: AdminState["photos"] }) {
 }
 
 // ───────── 7. Zona peligrosa ─────────
+
+/** Sus fotos libres, por si hay que borrar alguna (las de los retos se cambian en su parada). */
+function FreePhotos({ photos, act, busy }: { photos: AdminState["freePhotos"]; act: Act; busy: boolean }) {
+  if (!photos.length) return null;
+  return (
+    <div className="mt-4">
+      <p className="mb-2 text-sm text-ink/60">Fotos libres, {photos.length}</p>
+      <div className="grid grid-cols-3 gap-2">
+        {photos.map((p) => (
+          <div key={p.id} className="flex flex-col gap-1">
+            {/* eslint-disable-next-line @next/next/no-img-element -- URL firmada de un bucket privado */}
+            <img src={p.url} alt="" className="aspect-square w-full rounded-md object-cover" />
+            <p className="text-center text-xs text-ink/50">{clock(p.at)}</p>
+            <Btn
+              tone="danger"
+              disabled={busy}
+              onClick={() => void (confirm("¿Borrar esta foto?") && act({ action: "photoDelete", id: p.id }))}
+            >
+              Borrar
+            </Btn>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function DangerZone({ act, busy }: { act: Act; busy: boolean }) {
   const [armed, setArmed] = useState(false);

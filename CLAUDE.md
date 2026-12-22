@@ -138,6 +138,7 @@ Hasta que ella acierte el anagrama (o el destino), **no puede aparecer nada que 
 - Icono **pequeño 📷**, fijo en la **esquina inferior derecha**, discreto.
 - **Aparece a partir de que Miguel active la primera parada del viernes.** Antes no existe, para que no se cuelen fotos de casa en el collage.
 - Permite subir fotos en cualquier momento, sin reto. Esas fotos («libres») van al mismo collage y a la descarga final.
+- **Borrar fotos libres:** en el menú del 📷, además de «Abrir la cámara 📷» y «Elegir de la galería 🖼️», sale «Mis fotos 🗂️» (si ya tiene alguna): sus fotos libres en cuadrícula, cada una con «Borrar» y la confirmación «¿Borrar esta foto?». Para cambiar una, la borra y hace otra. Miguel también las puede borrar desde el panel (tarjeta «Fotos»). Al borrarla sale del collage y de la descarga, y deja hueco para otra.
 - **Desaparece al acabar el viaje** (en cuanto la Alhambra está superada) y cuando las fotos libres llenan su hueco. **Tope de 30 fotos en total**, el del collage: se guarda sitio para la foto de cada reto de las paradas que no estén ocultas (con todas, 11), así que las libres pueden ser como mucho 30 menos esas. Las fotos de los retos siempre se pueden hacer.
 
 ---
@@ -183,7 +184,7 @@ Ella todavía no sabe nada del viaje. Funciona desde que escanea el QR, sin bloq
 
 - **Memory:** 12 cartas con dorso de tomatito. Al darles la vuelta salen 6 parejas: 🍅 🏍️ ⭐ ❤️ 🌙 🎁.
 - **Atrapa tomatitos (prueba 6):** caen tomatitos 🍅 y alguna zanahoria 🥕. Tiene 25 segundos para atrapar 25 tomatitos tocándolos. El juego solo se acaba al ganar o al terminarse el tiempo. También caen manzanas rojas 🍎, que se confunden con el tomate: cada zanahoria resta 2 y cada manzana resta 1. Entre zanahorias y manzanas son 4 de cada 10 cosas que caen. Botón «¡Empezar!». Si se acaba el tiempo: «¡Casi! Prueba otra vez 💪» y botón «Otra vez». Sustituye al acertijo del agujero.
-- **Simón dice (prueba 5):** cuatro botones de colores que se iluminan con su nota; tiene que repetir la secuencia, que empieza con 2 luces, crece en una cada ronda y va cada vez más rápida, hasta 10. Arriba, 9 tomatitos (uno por secuencia) que se rellenan al acertar cada secuencia (empiezan todos vacíos). Tras acertar una, ~1 s de pausa y ~1 s más antes de enseñar la siguiente. Si se equivoca, sale «¡Casi! Prueba otra vez 💪» un momento y se le repite la misma secuencia para que lo intente otra vez (no vuelve al principio). Cada fallo cuenta para «Saltar este juego ⏭️». Botón «¡Empezar!».
+- **Simón dice (prueba 5):** cuatro botones de colores que se iluminan con su nota; tiene que repetir la secuencia, que empieza con 2 luces, crece en una cada ronda y va cada vez más rápida, hasta 10. Los cuatro colores salen repartidos (casi las mismas veces, todos en las primeras luces y nunca tres iguales seguidas). Arriba, 9 tomatitos (uno por secuencia) que se rellenan al acertar cada secuencia (empiezan todos vacíos). Tras acertar una, ~1 s de pausa y ~1 s más antes de enseñar la siguiente. Si se equivoca, sale «¡Casi! Prueba otra vez 💪» un momento y se le repite la misma secuencia para que lo intente otra vez (no vuelve al principio). Cada fallo cuenta para «Saltar este juego ⏭️». Botón «¡Empezar!».
 - La respuesta del reto 8 se guarda y se muestra en el panel de Miguel.
 
 ### 3.3 Anagrama
@@ -244,7 +245,7 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 
 | # | Parada | Tipo | Palabra clave |
 |---|---|---|---|
-| 1 | Llegada al piso | **Fija** | *Castillo* |
+| 1 | Llegada al piso | **Fija** | *Nidito* |
 | 2 | Tetería (C/ Calderería Nueva) | Opcional | *Hierbabuena* |
 | 3 | Paseo de los Tristes | Opcional | *Darro* |
 | 4 | Cena en Mi México (21:00) | **Fija** | *Tequila* |
@@ -252,7 +253,7 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 ### 4.1 Parada 1 · Llegada al piso (fija)
 
 - **Al activarla:** no tiene pista. Va directa a la palabra clave con este texto propio: «¡Hemos llegado! 🗝️ Pídeme la palabra secreta para entrar en nuestro castillo.»
-- **Palabra clave:** *Castillo*
+- **Palabra clave:** *Nidito*
 - **Pantalla:**
   - Título: «Bienvenida a nuestro castillo para este finde 🍅»
   - Texto: «Mira por la ventana… esas son nuestras vistas hasta el domingo.»
@@ -494,7 +495,7 @@ Se abre al terminar la Alhambra, cuando Miguel pulsa «Abrir el cofre 🎁» en 
 | 0 | Prueba 8 | cualquier texto | — |
 | 0 | Anagrama | *ALHAMBRA* | — |
 | 0 | Adivina el destino | *Alhambra* / *la Alhambra* / *Granada* | — |
-| 1 | Piso | — | *Castillo* |
+| 1 | Piso | — | *Nidito* |
 | 1 | Tetería | (adivinar, opcional) *tetería* | *Hierbabuena* |
 | 1 | Paseo de los Tristes | — | *Darro* |
 | 1 | Mi México | *México* / *Méjico* | *Tequila* |
@@ -600,7 +601,7 @@ Cada parada pasa por 4 estados en la misma pantalla:
    - Las paradas sin pista (el piso) empiezan directamente en el estado 2.
 2. **Palabra clave:** candado grande dibujado con el texto común «Cuando lleguemos, pídeme la palabra secreta 🔑» (o el texto propio del piso), campo y botón «Desbloquear». Si acierta, el candado se abre con chispas.
 3. **Pantalla y reto:** el texto de bienvenida en manuscrita y los retos como tarjetas de misión con icono:
-   - 📷 Foto: botón «Hacer foto»; la foto queda en un marco polaroid ladeado.
+   - 📷 Foto: botón «Hacer foto»; la foto queda en un marco polaroid ladeado, con la forma de la foto (vertical o apaisada, sin recortarla).
    - ✍️ Escribir: campo de texto con fondo de libreta y botón «Guardar».
    - 🎮 Otros (piedra, papel o tijera; tapa a ciegas; pavo real con la cola abierta): botones grandes.
    - Al completar todos los retos se activa «Reclamar premio 🎁».
@@ -655,7 +656,8 @@ Más sobrio y funcional, pero con la misma paleta para que no desentone. Pensado
    - En la Fase 0: en qué prueba va, sus fallos y las respuestas válidas de cada prueba, y dos botones por si se atasca: «✅ Dar por superada» (lo que toque: el bloqueo, la prueba abierta con su letra y sus 5 🍅, o el anagrama) y «↩️ Volver atrás» (quita la última letra y sus puntos).
 4. **Sus respuestas:** todo lo que ha escrito (el reto 8 de las letras, el té más raro, el nombre nuevo del paseo, lo que pediría en Japón, la tapa a ciegas, el deseo 2027, lo de antes de que acabe el año, el número de estrellas…), según vaya llegando.
 5. **Vales canjeados:** los de la tienda que le toca cumplir.
-6. **Fotos:** botón «Descargar todas las fotos» (sección 10.3).
+6. **Fotos:** botón «Descargar todas las fotos» (sección 10.3) y sus fotos libres en miniatura, cada una con «Borrar».
+- **Al abrir el panel**, baja solo hasta donde va ella: la parada en curso, o la Fase 0 si no la ha terminado, o la siguiente pendiente.
 7. **Zona peligrosa** (abajo del todo, en gris): «Reiniciar todo», con confirmación doble.
 - Los cambios del panel le llegan **al instante** al móvil de ella (sección 11.4).
 
@@ -704,12 +706,12 @@ Más sobrio y funcional, pero con la misma paleta para que no desentone. Pensado
 - **Tope de 30 fotos** en el collage: entran todas las de reto y, de las libres, una muestra repartida en el tiempo. La descarga de «todas las fotos» sí lleva todas. Con muchas fotos, también se colocan a los lados de la central.
 - **Dos collages**, uno debajo de otro y sin rótulo, cada uno con su «Descargar collage 📥»: uno solo con fotos y otro con fotos y sus frases (los pósits del cierre, como notas junto a la foto central; si una parada se ocultó, su nota no sale). Con frases, los lados de la central son solo para las notas y las fotos van arriba y abajo; cada nota se estira a lo alto según lo largo que sea su texto (si no cabe, la letra baja y, en último caso, se corta con «…»).
 - Esperar a que carguen las fuentes (`document.fonts.ready`) y las imágenes antes de dibujar.
-- **Descarga del collage:** en el móvil, con el menú nativo de compartir (`navigator.share` con el archivo) para que pueda pulsar «Guardar imagen»; si no está disponible, descarga normal del PNG. En el ordenador, descarga directa del PNG.
+- **Descarga del collage:** en iPhone, con el menú nativo de compartir (`navigator.share` con el archivo) para que pueda pulsar «Guardar imagen»; en Android y en el ordenador, descarga directa del PNG.
 
 ### 10.3 Descargar todas las fotos por separado
 
 - Botón «Descargar todas las fotos 📁» en el cierre (secundario, debajo del collage) y en el panel de Miguel.
-- **En el móvil: NO zip.** Se abre el menú nativo de compartir con todas las fotos a la vez (`navigator.share({ files })`, comprobando antes con `navigator.canShare`), para pulsar «Guardar imágenes» y que vayan directas a la galería (iPhone y Android). Si el móvil no lo permite, se descargan **una a una automáticamente**.
+- **En el móvil: NO zip.** En **Android**, descarga directa al móvil, una a una, sin menú de compartir. En **iPhone**, el menú nativo de compartir con todas a la vez (`navigator.share({ files })`), para pulsar «Guardar imágenes», porque una descarga iría a Archivos y no a Fotos; si no se puede, una a una. Lo mismo con «Descargar collage 📥» (Android, descarga directa; iPhone, menú de compartir).
 - **En el ordenador:** un `.zip` con todas (JSZip).
 - La web detecta sola desde dónde se abre; el botón es el mismo.
 - Se descargan en **resolución original**.

@@ -1,15 +1,18 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Polaroid } from "@/components/ui/Polaroid";
+import { MyPhotos, type FreePhoto } from "./MyPhotos";
 import { usePhotoSource } from "./usePhotoSource";
 import { usePhotoUpload } from "./usePhotoUpload";
 
 /** Botón 📷 de fotos libres (sección 2.8 bis): pequeño, abajo a la derecha, sin reto. */
-export function FreePhotoButton() {
+export function FreePhotoButton({ photos }: { photos: FreePhoto[] }) {
   const { upload, retry, preview, clearPreview, busy, failed } = usePhotoUpload(null);
-  const source = usePhotoSource(upload, true);
+  const [mine, setMine] = useState(false);
+  // «Mis fotos 🗂️» solo si ya tiene alguna.
+  const source = usePhotoSource(upload, true, photos.length ? { label: "Mis fotos 🗂️", onClick: () => setMine(true) } : undefined);
 
   // Al terminar, la foto se queda un momento a la vista y se va.
   useEffect(() => {
@@ -44,17 +47,17 @@ export function FreePhotoButton() {
       <motion.button
         type="button"
         initial={{ scale: 0 }}
-        animate={busy ? { scale: [1, 1.12, 1] } : { scale: 1 }}
-        transition={busy ? { duration: 0.9, repeat: Infinity } : undefined}
+        animate={{ scale: 1 }}
         whileTap={{ scale: 0.9 }}
         disabled={busy}
         onClick={source.open}
         aria-label="Hacer una foto"
-        className="grid size-12 place-items-center rounded-full border-2 border-white bg-paper text-2xl shadow-md"
+        className={`grid size-12 place-items-center rounded-full border-2 border-white bg-paper text-2xl shadow-md ${busy ? "anim-pulse-fast" : ""}`}
       >
         📷
       </motion.button>
       {source.ui}
+      <MyPhotos open={mine && photos.length > 0} onClose={() => setMine(false)} photos={photos} />
     </div>
   );
 }

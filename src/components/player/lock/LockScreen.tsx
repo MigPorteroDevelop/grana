@@ -89,16 +89,11 @@ export function LockScreen({ state }: { state: LockState }) {
           <GiftLock open={open} shakeKey={shakeKey} />
         </div>
         {["-left-9 top-[28%]", "-right-9 top-[24%]", "-left-8 bottom-[8%]", "-right-8 bottom-[14%]"].map((pos, i) => (
-          <motion.span
-            key={pos}
-            aria-hidden
-            data-decor="float"
-            className={`absolute ${pos} text-xl`}
-            animate={{ y: [0, -8, 0], opacity: [0.5, 1, 0.5] }}
-            transition={{ duration: 2.4, repeat: Infinity, delay: i * 0.5 }}
-          >
-            {i % 2 ? "⭐" : "❤️"}
-          </motion.span>
+          <span key={pos} aria-hidden data-decor="float" className={`absolute ${pos} text-xl`}>
+            <span className="anim-twinkle inline-block" style={{ animationDelay: `${i * 0.5}s` }}>
+              {i % 2 ? "⭐" : "❤️"}
+            </span>
+          </span>
         ))}
       </div>
 

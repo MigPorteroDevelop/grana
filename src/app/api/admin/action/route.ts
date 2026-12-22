@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { handleError, json } from "@/lib/api";
 import { isAdminRequest } from "@/lib/auth/admin";
+import { deleteFreePhoto } from "@/lib/game/photos";
 import {
   activateNext,
   activateStop,
@@ -28,6 +29,7 @@ const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("release"), stopId }),
   z.object({ action: z.literal("releaseChest") }),
   z.object({ action: z.literal("gift") }),
+  z.object({ action: z.literal("photoDelete"), id: z.string().uuid() }),
   z.object({ action: z.literal("phase0Pass") }),
   z.object({ action: z.literal("phase0Back") }),
   // Doble confirmación en el panel + palabra de seguridad aquí.
@@ -54,6 +56,8 @@ async function run(a: AdminAction) {
       return releaseChest();
     case "gift":
       return giftTomatoes();
+    case "photoDelete":
+      return deleteFreePhoto(a.id, true);
     case "phase0Pass":
       return phase0Pass();
     case "phase0Back":

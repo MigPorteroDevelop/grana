@@ -27,7 +27,24 @@ const START = 2; // la primera secuencia ya trae dos luces
 const OOPS_MS = 1400; // lo que se ve «¡Casi! Prueba otra vez» antes de repetir la secuencia
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const randomPad = () => Math.floor(Math.random() * PADS.length);
+
+/**
+ * La secuencia entera, hecha de antemano y repartida: los cuatro colores salen casi las mismas veces
+ * (al azar puro, a veces uno no salía nunca), todos aparecen en las 6 primeras luces y nunca hay
+ * tres iguales seguidas. Cada ronda enseña un trozo más largo de ella.
+ */
+function makePlan(length: number) {
+  const n = PADS.length;
+  const pool = Array.from({ length }, (_, i) => i % n);
+  for (;;) {
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const triple = pool.some((p, i) => i >= 2 && p === pool[i - 1] && p === pool[i - 2]);
+    if (!triple && new Set(pool.slice(0, Math.min(6, length))).size === Math.min(n, length)) return pool;
+  }
+}
 
 /** «Simón dice»: los botones se iluminan en orden y hay que repetirlo; cada ronda, uno más. */
 export function SimonGame({
@@ -46,6 +63,7 @@ export function SimonGame({
   const { act } = usePlayer();
   const [phase, setPhase] = useState<Phase>("intro");
   const [seq, setSeq] = useState<number[]>([]);
+  const plan = useRef<number[]>([]);
   const [step, setStep] = useState(0);
   const [lit, setLit] = useState<number | null>(null);
   const [won, setWon] = useState<string | null>(null);
@@ -96,7 +114,8 @@ export function SimonGame({
       audio.current ??= new AudioContext();
       void audio.current.resume();
     } catch {}
-    const first = Array.from({ length: START }, randomPad);
+    plan.current = makePlan(config.length);
+    const first = plan.current.slice(0, START);
     setSeq(first);
     show(first);
   }
@@ -130,7 +149,7 @@ export function SimonGame({
     }
     if (step + 1 < seq.length) return setStep(step + 1);
     if (seq.length >= config.length) return win();
-    const next = [...seq, randomPad()];
+    const next = plan.current.slice(0, seq.length + 1);
     setSeq(next);
     setPhase("showing"); // que no pueda pulsar durante la pausa
     setTimeout(() => show(next), AFTER_MS);

@@ -21,7 +21,7 @@ export function RewardStage({ stop, onBack }: { stop: StopView; onBack: () => vo
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.6 }}
+        transition={{ delay: 1.9, duration: 0.5 }}
         className="w-[clamp(5rem,16svh,9rem)]"
       >
         <Tomatitos anim="dance" mood="love" className="w-full" />
@@ -31,14 +31,14 @@ export function RewardStage({ stop, onBack }: { stop: StopView; onBack: () => vo
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 2 }}
+          transition={{ delay: 2.2, duration: 0.5 }}
           className="px-4 text-center text-lg leading-snug text-ink/50 italic"
         >
           {stop.link}
         </motion.p>
       )}
 
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.2 }}>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.4, duration: 0.5 }}>
         <Button onClick={onBack}>Volver al mapa</Button>
       </motion.div>
     </div>
@@ -53,8 +53,8 @@ function Envelope({ children }: { children: React.ReactNode }) {
       <motion.div
         className="pointer-events-none absolute inset-x-6 top-10 z-20 h-44"
         initial={{ opacity: 1, y: 0 }}
-        animate={{ opacity: 0, y: 80 }}
-        transition={{ delay: 1.2, duration: 0.5 }}
+        animate={{ opacity: 0, y: 70 }}
+        transition={{ delay: 0.95, duration: 0.45, ease: "easeIn" }}
         aria-hidden
       >
         <div className="absolute inset-0 rounded-lg border-[3px] border-ink/70 bg-[#f3d9b8]" />
@@ -69,7 +69,7 @@ function Envelope({ children }: { children: React.ReactNode }) {
           style={{ originY: 0 }}
           initial={{ scaleY: 1 }}
           animate={{ scaleY: -1 }}
-          transition={{ delay: 0.3, duration: 0.45 }}
+          transition={{ delay: 0.35, duration: 0.55, ease: "easeInOut" }}
         >
           <path d="M0 0 L50 46 L100 0 Z" fill="#e8bf90" stroke="#3b2a20" strokeOpacity="0.7" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
         </motion.svg>
@@ -83,12 +83,17 @@ function Envelope({ children }: { children: React.ReactNode }) {
         </motion.span>
       </motion.div>
 
-      {/* La tarjeta sale del sobre */}
+      {/* La tarjeta sale del sobre: sube y se despliega de arriba abajo, sin rebotes ni saltos. */}
       <motion.div
-        className="relative z-10"
-        initial={{ opacity: 0, y: 90, scale: 0.8 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ delay: 0.75, type: "spring", stiffness: 120, damping: 15 }}
+        className="relative z-10 will-change-transform"
+        initial={{ opacity: 0, y: 60, scale: 0.94, clipPath: "inset(-10% -10% 100% -10%)" }}
+        animate={{ opacity: 1, y: 0, scale: 1, clipPath: "inset(-10% -10% -10% -10%)" }}
+        transition={{
+          delay: 1.3,
+          duration: 1,
+          ease: [0.22, 1, 0.36, 1],
+          opacity: { delay: 1.3, duration: 0.4 },
+        }}
       >
         {children}
       </motion.div>
