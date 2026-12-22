@@ -4,7 +4,8 @@ import { GameError } from "./errors";
 import { pickActivationText } from "./links";
 import { award, revoke } from "./points";
 import { notifyPlayer } from "./realtime";
-import { db, deletePhotos, getPhotos, getStop, getStopStates, getStops, getVouchers, must, nowIso, transitionStop } from "./repo";
+import { db, deletePhotos, getGame, getPhase0, getPhotos, getStop, getStopStates, getStops, getVouchers, must, nowIso, transitionStop, updateGame } from "./repo";
+import { nextOpenChallenge, solve } from "./phase0";
 import { hiddenSet } from "./stops";
 import { STOP_IDS, type StopStateRow } from "./types";
 
@@ -196,6 +197,39 @@ export async function release(stopId: string) {
     letter_released: true,
     letter_released_at: nowIso(),
   });
+  await notifyPlayer();
+}
+
+// ───────── Fase 0: si se atasca ─────────
+
+/** Da por superado lo que toca: el bloqueo, la prueba abierta (con su letra y sus 5 🍅) o el anagrama. */
+export async function phase0Pass() {
+  const [game, all] = await Promise.all([getGame(), getPhase0()]);
+  if (game.revealed_at) throw new GameError("conflict", "Ya se ha revelado el destino");
+  if (!game.lock_passed) await updateGame({ lock_passed: true });
+  else {
+    const open = nextOpenChallenge(all, game.phase0_solved);
+    if (open) await solve(game, open);
+    else await updateGame({ anagram_solved: true, revealed_at: nowIso() });
+  }
+  await notifyPlayer();
+}
+
+/** Deshace la última letra (o, sin letras, vuelve al bloqueo). */
+export async function phase0Back() {
+  const game = await getGame();
+  if (game.revealed_at) throw new GameError("conflict", "Ya se ha revelado el destino");
+  const last = game.phase0_solved.at(-1);
+  if (last === undefined) {
+    if (!game.lock_passed) throw new GameError("conflict", "No hay nada que deshacer");
+    await updateGame({ lock_passed: false });
+  } else {
+    const fails = { ...game.phase0_fails };
+    delete fails[String(last)];
+    await updateGame({ phase0_solved: game.phase0_solved.slice(0, -1), phase0_fails: fails });
+    await revoke([`phase0:${last}`]);
+    must(await db().from("answers").delete().eq("scope", "phase0").eq("challenge_id", String(last)), "phase0 back");
+  }
   await notifyPlayer();
 }
 

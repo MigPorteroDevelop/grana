@@ -56,21 +56,22 @@ export function LockScreen({ state }: { state: LockState }) {
   }
 
   return (
-    <main className="relative flex min-h-dvh flex-col items-center gap-5 px-5 pt-16 pb-10">
+    <main className="relative flex min-h-dvh flex-col items-center justify-center gap-4 px-5 pt-14 pb-6">
       <Sticker className="top-4 left-4" tilt={-10}>
         Reyes 2027 👑
       </Sticker>
       <Sticker className="top-[42%] right-2 text-2xl" tilt={12}>
         🎁
       </Sticker>
-      <Sticker className="bottom-6 left-3 text-2xl" tilt={-6}>
+      <Sticker className="bottom-2 left-3 text-2xl" tilt={-6}>
         🎀
       </Sticker>
 
-      {/* Regalo con los tomatitos asomando por detrás */}
-      <div className="relative mt-2 w-64">
+      {/* Regalo con los tomatitos asomando por detrás. Su ancho sale del alto que queda libre
+          (svh: con la barra del navegador a la vista), para que quepa todo sin deslizar. */}
+      <div className="relative w-[clamp(7rem,calc((100svh-24rem)*0.86),16rem)]">
         <motion.div
-          className="absolute -top-2 left-1/2 w-56 -translate-x-1/2"
+          className="absolute -top-2 left-1/2 w-[87%] -translate-x-1/2"
           initial={{ y: 30, opacity: 0 }}
           animate={{ y: open ? -26 : 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 160, damping: 14, delay: open ? 0 : 0.3 }}
@@ -82,13 +83,14 @@ export function LockScreen({ state }: { state: LockState }) {
             className="w-full"
           />
         </motion.div>
-        <div className="relative mt-16">
+        <div className="relative pt-[25%]">
           <GiftLock open={open} shakeKey={shakeKey} />
         </div>
-        {["left-0 top-24", "right-0 top-20", "left-6 bottom-0", "right-4 bottom-4"].map((pos, i) => (
+        {["-left-9 top-[28%]", "-right-9 top-[24%]", "-left-8 bottom-[8%]", "-right-8 bottom-[14%]"].map((pos, i) => (
           <motion.span
             key={pos}
             aria-hidden
+            data-decor="float"
             className={`absolute ${pos} text-xl`}
             animate={{ y: [0, -8, 0], opacity: [0.5, 1, 0.5] }}
             transition={{ duration: 2.4, repeat: Infinity, delay: i * 0.5 }}

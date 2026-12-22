@@ -4,6 +4,7 @@ import { animate, motion } from "framer-motion";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Tomatitos } from "@/components/mascot/Tomatitos";
 import { Countdown } from "@/components/ui/Countdown";
+import { Polaroid } from "@/components/ui/Polaroid";
 import { HandTitle, Paper } from "@/components/ui/primitives";
 import type { StopView, TripState } from "../types";
 import { Chest } from "./Chest";
@@ -164,8 +165,8 @@ export function TripMap({
         <MarginDoodles />
 
         {path && (
-          <svg aria-hidden className="pointer-events-none absolute inset-0" width={path.w} height={path.h}>
-            <path d={path.rest} fill="none" stroke="#e5432f" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" opacity="0.45" />
+          <svg aria-hidden data-bg className="pointer-events-none absolute inset-0" width={path.w} height={path.h}>
+            <path data-line d={path.rest} fill="none" stroke="#e5432f" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" opacity="0.45" />
             <motion.path
               d={path.done}
               fill="none"
@@ -195,7 +196,10 @@ export function TripMap({
             return (
               <div key={key} className="relative grid min-h-28 grid-cols-[1fr_4.5rem_1fr] items-center gap-1">
                 {/* Izquierda: los tomatitos (y, entre paradas, el último texto de enlace) */}
-                <div className="flex min-h-full flex-col items-center justify-center gap-1">
+                <div
+                  className="flex min-h-full flex-col items-center justify-center gap-1"
+                  style={{ paddingRight: row.kind === "stop" ? Math.max(0, -row.wiggle) : 0 }}
+                >
                   {here && (
                     <motion.div layoutId="walkers" className="w-24" transition={{ type: "spring", stiffness: 70, damping: 14 }}>
                       <Tomatitos anim={anyLive ? "bounce" : "idle"} className="w-full" />
@@ -229,8 +233,13 @@ export function TripMap({
                 )}
 
                 {/* Derecha: nombre o «???» */}
-                <div className="z-10 flex flex-col items-start pl-3">
-                  {row.kind === "stop" && <StopLabel stop={row.stop} />}
+                <div className="z-10 flex flex-col items-start pl-4">
+                  {/* Del color del plano, para que el río no pase por detrás de las letras */}
+                  {row.kind === "stop" && (
+                    <div className="rounded-lg bg-[#f8eedb]">
+                      <StopLabel stop={row.stop} />
+                    </div>
+                  )}
                   {row.kind === "chest" && state.chest === "ready" && <HereLabel />}
                 </div>
               </div>
@@ -323,7 +332,7 @@ function StopLabel({ stop }: { stop: StopView }) {
     return (
       <span className="flex flex-col items-start gap-1">
         <span className="font-hand text-2xl leading-none font-bold text-ink/80">{stop.name}</span>
-        {/* Aquí irá la miniatura polaroid de la foto del reto (paso 6) */}
+        {stop.photo && <Polaroid photo={stop.photo} tilt={stop.n % 2 ? 4 : -4} className="w-16" />}
       </span>
     );
   return <span className="font-hand text-2xl font-bold text-ink/35">???</span>;
@@ -342,7 +351,7 @@ function MarginDoodles() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       {items.map(([icon, left, top, rot], i) => (
-        <span key={i} className="absolute text-xl opacity-40" style={{ left, top, rotate: `${rot}deg` }}>
+        <span key={i} data-decor className="absolute text-xl opacity-40" style={{ left, top, rotate: `${rot}deg` }}>
           {icon}
         </span>
       ))}

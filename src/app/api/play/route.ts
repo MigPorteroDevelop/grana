@@ -3,14 +3,16 @@ import { handleError, json, notFound } from "@/lib/api";
 import { isPlayerRequest } from "@/lib/auth/player";
 import {
   completeMinigame,
+  failMinigame,
+  skipMinigame,
   guessDestination,
   submitAnagram,
   submitLetterChallenge,
   submitLock,
   toggleSuitcase,
 } from "@/lib/game/phase0";
-import { answerQuestion, openChest, redeemVoucher } from "@/lib/game/closing";
-import { devFakePhoto } from "@/lib/game/dev";
+import { answerQuestion, closingSeen, openChest, redeemVoucher } from "@/lib/game/closing";
+import { finishPhoto, PHOTO_MIMES, startPhoto } from "@/lib/game/photos";
 import { buildPlayerState } from "@/lib/game/player-state";
 import {
   claimReward,
@@ -29,6 +31,8 @@ const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("lock"), answer: text }),
   z.object({ action: z.literal("letter"), id: z.number().int(), answer: text }),
   z.object({ action: z.literal("minigame"), id: z.number().int() }),
+  z.object({ action: z.literal("minigameFail"), id: z.number().int() }),
+  z.object({ action: z.literal("minigameSkip"), id: z.number().int() }),
   z.object({ action: z.literal("anagram"), letters: z.array(z.string().max(2)).max(20) }),
   z.object({ action: z.literal("destination"), answer: text }),
   z.object({ action: z.literal("suitcase"), index: z.number().int(), checked: z.boolean() }),
@@ -38,10 +42,20 @@ const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("answer"), n, challengeId: z.string().max(40), value: text }),
   z.object({ action: z.literal("claim"), n }),
   z.object({ action: z.literal("openChest") }),
+  z.object({ action: z.literal("closingSeen") }),
   z.object({ action: z.literal("closingAnswer"), value: text }),
   z.object({ action: z.literal("redeem"), id: z.number().int() }),
-  // Solo en desarrollo, hasta el paso 6.
-  z.object({ action: z.literal("devPhoto"), n, challengeId: z.string().max(40) }),
+  z.object({ action: z.literal("photoStart"), mime: z.enum(PHOTO_MIMES) }),
+  z.object({
+    action: z.literal("photoDone"),
+    id: z.uuid(),
+    mime: z.enum(PHOTO_MIMES),
+    width: n,
+    height: n,
+    takenAt: z.number().int(),
+    n: n.optional(), // sin parada = foto libre
+    challengeId: z.string().max(40).optional(),
+  }),
 ]);
 
 export type PlayAction = z.infer<typeof Action>;
@@ -54,6 +68,10 @@ async function run(a: PlayAction) {
       return submitLetterChallenge(a.id, a.answer);
     case "minigame":
       return completeMinigame(a.id);
+    case "minigameFail":
+      return failMinigame(a.id);
+    case "minigameSkip":
+      return skipMinigame(a.id);
     case "anagram":
       return submitAnagram(a.letters);
     case "destination":
@@ -72,12 +90,16 @@ async function run(a: PlayAction) {
       return claimReward(a.n);
     case "openChest":
       return openChest();
+    case "closingSeen":
+      return closingSeen();
     case "closingAnswer":
       return answerQuestion(a.value);
     case "redeem":
       return redeemVoucher(a.id);
-    case "devPhoto":
-      return devFakePhoto(a.n, a.challengeId);
+    case "photoStart":
+      return startPhoto(a.mime);
+    case "photoDone":
+      return finishPhoto(a);
   }
 }
 

@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${caveat.variable} ${nunito.variable} h-full antialiased`}>
       <body className="min-h-full">
-        <div className="mx-auto min-h-dvh w-full max-w-[480px]">{children}</div>
+        <div className="relative mx-auto min-h-dvh w-full max-w-[480px]">{children}</div>
       </body>
     </html>
   );

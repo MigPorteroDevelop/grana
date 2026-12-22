@@ -1,6 +1,7 @@
 import "server-only";
-import { chestState, QUESTION_ID } from "./closing";
-import { canGuessDestination, nextOpenChallenge } from "./phase0";
+import { chestState, QUESTION_ID, SEEN_ID } from "./closing";
+import { challengePhoto, collagePhotos, photosOpen, signPaths } from "./photos";
+import { isMinigame, canGuessDestination, nextOpenChallenge } from "./phase0";
 import { totalTomatoes } from "./points";
 import { playerChannel } from "./realtime";
 import { getAnswers, getContent, getGame, getPhase0, getPhotos, getStopStates, getStops, getVouchers } from "./repo";
@@ -16,18 +17,20 @@ import { priceVouchers } from "./vouchers";
 
 export type LetterChallengeView = {
   id: number;
-  kind: "question" | "riddle" | "memory" | "catch" | "final";
+  kind: "question" | "riddle" | "memory" | "catch" | "simon" | "final";
   icon: string;
   status: "locked" | "open" | "solved";
   letter: string | null; // solo si está superada
   prompt: string | null; // solo si está abierta
   hint: string | null; // solo tras 3 fallos
+  skip: string | null; // minijuego: botón para saltarlo, tras 3 intentos fallidos
 };
 
 export type ChallengeView = Omit<ChallengeDef, "bonusValue" | "central" | "epilogue"> & {
   required: boolean;
   done: boolean;
   value: string | null;
+  photo: { id: string; url: string } | null; // miniatura
 };
 
 export type StopView = {
@@ -55,6 +58,7 @@ export type StopView = {
   canClaim?: boolean;
   reward?: { phrase: string | null; letter: string | null; points: number };
   link?: string | null;
+  photo?: { id: string; url: string } | null; // miniatura para el mapa
 };
 
 export async function buildPlayerState() {
@@ -86,6 +90,7 @@ export async function buildPlayerState() {
         letter: solved ? c.letter : null,
         prompt: isOpen ? c.prompt : null,
         hint: isOpen && c.hint && fails >= content.letters.hint_after_fails ? c.hint : null,
+        skip: isOpen && isMinigame(c) && fails >= content.letters.hint_after_fails ? content.letters.skip_button : null,
       };
     });
     const allSolved = !open;
@@ -98,6 +103,7 @@ export async function buildPlayerState() {
         challenges,
         memorySymbols: content.memory.symbols,
         catchGame: content.catch_game,
+        simonGame: content.simon_game,
         // null hasta superar los minijuegos.
         destinationButton: canGuessDestination(all, game.phase0_solved) ? content.destination.button : null,
         anagram: allSolved ? { ready: content.anagram.ready, tiles: all.map((c) => c.letter) } : null,
@@ -120,6 +126,13 @@ export async function buildPlayerState() {
     0,
     ...stops.filter((s) => states.get(s.id)?.status !== "hidden" && states.get(s.id)?.status !== "locked").map((s) => s.ord),
   );
+
+  const signed = await signPaths(photos.filter((p) => p.kind === "challenge").map((p) => p.thumb_path));
+  const photoOf = (stopId: string, challengeId: string) => {
+    const p = challengePhoto(photos, stopId, challengeId);
+    const url = p?.thumb_path && signed.get(p.thumb_path);
+    return p && url ? { id: p.id, url } : null;
+  };
 
   const views: StopView[] = [];
   for (const stop of stops) {
@@ -164,6 +177,7 @@ export async function buildPlayerState() {
         required: isRequired(c),
         done: challengeDone(stop.id, c, answers, photos),
         value: a?.value ?? null,
+        photo: c.type === "photo" ? photoOf(stop.id, c.id) : null,
       };
     });
     if (stop.after_photo_text) {
@@ -180,6 +194,7 @@ export async function buildPlayerState() {
     v.name = stop.name;
     v.reward = { phrase: stop.reward_phrase, letter: stop.reward_letter, points: stop.points };
     v.link = st.link_text;
+    v.photo = v.challenges.find((c) => c.photo)?.photo ?? null;
   }
 
   const lastCompleted = stops
@@ -187,7 +202,7 @@ export async function buildPlayerState() {
     .filter((s) => s.status === "completed" && s.link_text && s.completed_at)
     .sort((a, b) => b.completed_at!.localeCompare(a.completed_at!))[0];
 
-  const firstStatus = states.get(STOP_IDS.firstFriday)?.status;
+
 
   // ── El cierre: nada de su contenido sale hasta que toca ──
   const chest = chestState(answers);
@@ -214,7 +229,7 @@ export async function buildPlayerState() {
     guess: { prompt: common.guess_prompt, skip: common.guess_skip },
     stops: views,
     lastLink: chest === "locked" ? (lastCompleted?.link_text ?? null) : null,
-    freePhoto: firstStatus === "active" || firstStatus === "unlocked" || firstStatus === "completed",
+    freePhoto: photosOpen(states),
   };
 
   async function buildClosing() {
@@ -233,6 +248,8 @@ export async function buildPlayerState() {
       vouchers: vouchers.map((v) => ({ id: v.id, cost: v.cost, text: v.text, redeemed: !!v.redeemed_at })),
       nextButton: e.next_button,
       question: liked ? null : e.question, // null si ya la ha contestado
+      // Ya lo ha visto entero: al volver al cofre, solo los collages.
+      seen: answers.some((a) => a.scope === STOP_IDS.last && a.challenge_id === SEEN_ID),
       answersTitle: e.answers_title,
       // Sin respuesta (parada oculta), no hay pósit.
       postits: [
@@ -244,6 +261,13 @@ export async function buildPlayerState() {
       ),
         ...(liked ? [{ title: e.postit_gustado, text: liked }] : []),
       ],
+      collage: {
+        ...content.collage,
+        photos: await collagePhotos(),
+        button: e.collage_button,
+        photosButton: e.photos_button,
+        next: e.collage_next,
+      },
       finalMessage: e.final_message,
     };
   }

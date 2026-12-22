@@ -1,6 +1,7 @@
 import "server-only";
-import { CHEST_ID, chestState, QUESTION_ID } from "./closing";
+import { CHEST_ID, chestState, QUESTION_ID, SEEN_ID } from "./closing";
 import { nextOpenChallenge } from "./phase0";
+import { collagePhotos } from "./photos";
 import { totalTomatoes } from "./points";
 import {
   getAnswers,
@@ -97,6 +98,12 @@ export async function buildAdminState() {
     destinationAnswers: [...content.destination.alhambra, ...content.destination.granada],
     anagramWord: content.anagram.word,
     suitcase: { checked: game.suitcase_checked.length, total: content.suitcase.items.length },
+    passLabel: !game.lock_passed
+      ? "Pasar el bloqueo"
+      : open
+        ? `Dar por superada la prueba ${open.id}`
+        : "Resolver el anagrama",
+    canGoBack: !game.revealed_at && (game.phase0_solved.length > 0 || game.lock_passed),
     challenges: phase0.map((c) => ({
       id: c.id,
       letter: c.letter,
@@ -110,7 +117,7 @@ export async function buildAdminState() {
   };
 
   // ── Sus respuestas, en orden de llegada ──
-  const writtenAnswers = answers.filter((a) => a.challenge_id !== CHEST_ID).map((a) => {
+  const writtenAnswers = answers.filter((a) => a.challenge_id !== CHEST_ID && a.challenge_id !== SEEN_ID).map((a) => {
     if (a.scope === "phase0") {
       const c = phase0.find((x) => String(x.id) === a.challenge_id);
       return { where: "Fase 0 · letras", label: c?.prompt ?? `Prueba ${a.challenge_id}`, value: a.value, at: a.created_at };
@@ -133,6 +140,8 @@ export async function buildAdminState() {
   return {
     tomatoes,
     photoCount: photos.length,
+    // Para «Descargar todas las fotos»: originales con su nombre de archivo.
+    photos: photos.length ? (await collagePhotos()).map((p) => ({ original: p.original, fileName: p.fileName })) : [],
     lastVisitAt: game.last_visit_at,
     chest: {
       state: chestState(answers),

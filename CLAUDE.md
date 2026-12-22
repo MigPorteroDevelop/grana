@@ -91,15 +91,15 @@ Tabla completa (se evalúa en el momento de completar la parada, según qué par
 | Tetería | Paseo no oculto | «Cuando se vaya el sol, todavía nos queda un paseo por dar…» |
 | Tetería | Paseo oculto | «Esta noche cambiamos de país sin salir de Granada… ¿a cuál?» |
 | Paseo de los Tristes | Siempre | «Esta noche cambiamos de país sin salir de Granada… ¿a cuál?» |
-| Mi México (cierre del viernes) | Churros no ocultos | «Mañana empieza temprano y dulce… descansa, tomatita 🌙» |
-| Mi México (cierre del viernes) | Churros ocultos | «Mañana más sorpresas… descansa, tomatita 🌙» |
+| Mi México (cierre del viernes) | Churros no ocultos | «Mañana empieza temprano y dulce… 🌙» |
+| Mi México (cierre del viernes) | Churros ocultos | «Mañana más sorpresas… 🌙» |
 | Churros | Mártires no oculta | «Ahora toca subir… a un jardín escondido con pavos reales y vistas.» |
 | Churros | Mártires oculta | «Te aviso cuando toque la siguiente 😉» |
 | Carmen de los Mártires | Tapeo no oculto | «Tanto subir y bajar da hambre… ¿unas cañas? 🍻» |
 | Carmen de los Mártires | Tapeo oculto | «Te aviso cuando toque la siguiente 😉» |
 | Tapeo | Siempre | «Ahora, lo que nos apetezca… te aviso cuando toque la siguiente 😉» |
 | Atardecer | Siempre | «Ahora toca ponerse guapos… aunque tú ya lo estás. Esta noche hay algo especial 🌙» |
-| Cena (cierre del sábado) | Siempre (el domingo siempre tiene sorpresa) | «Mañana todavía quedan sorpresas… descansa, tomatita 🌙» |
+| Cena (cierre del sábado) | Siempre (el domingo siempre tiene sorpresa) | «Mañana todavía quedan sorpresas… 🌙» |
 | Bañuelo | Siempre | «Ahora toca subir… lo mejor del finde todavía no lo has visto.» |
 | La Alhambra | Siempre | «Ya casi… queda lo último.» |
 
@@ -164,35 +164,37 @@ Ella todavía no sabe nada del viaje. Funciona desde que escanea el QR, sin bloq
 - Las pruebas se hacen **en orden**: al superar una, se abre la siguiente.
 - Con las 8 letras, tiene que **ordenarlas** arrastrándolas para formar *ALHAMBRA* (sección 3.3).
 - **Pista:** en las pruebas con respuesta, después de **3 fallos** aparece el botón «💡 Pista».
-- Los dos minijuegos (Memory y Atrapa tomatitos) van los primeros para que no se los salte. Una vez superados, en cualquier momento puede pulsar «¿Ya lo sabes? Adivina el destino» (sección 3.4).
+- **Saltar un minijuego:** si pierde 3 veces Atrapa tomatitos o Simón dice, le sale el botón «Saltar este juego ⏭️», que le da la letra y sus 5 🍅 igual. (El Memory no se puede perder.)
+- Los minijuegos (Memory, Simón dice y Atrapa tomatitos) van en la 3, la 5 y la 6. Una vez superados todos, en cualquier momento puede pulsar «¿Ya lo sabes? Adivina el destino» (sección 3.4).
 
 **Las 8 pruebas:**
 
 | # | Letra | Tipo | Enunciado | Respuestas válidas | Pista (tras 3 fallos) |
 |---|---|---|---|---|---|
-| 1 | A | 🃏 Memory | 12 cartas boca abajo (6 parejas). Se supera al emparejar todas. | — | — |
-| 2 | R | 🧺 Atrapa tomatitos | «Atrapa 25 tomatitos antes de que se acabe el tiempo 🍅» (minijuego, ver abajo) | — | — |
-| 3 | L | ❓ Pregunta sobre vosotros | «¿Cuál es nuestro viaje soñado?» | *Japón* | «Drift y uwu» |
-| 4 | A | 🧩 Acertijo | «Me llevas en la cabeza y no soy sombrero; si te vas al suelo, soy yo quien da la cara.» | *casco*, *el casco*, *un casco* | «Sin mí, ni se te ocurra arrancar la moto» |
-| 5 | B | ❓ Pregunta sobre vosotros | «¿Cuál es la marca de tubo de escape que quiero ponerle a la moto?» | *Ixil* | «Si no lo sabes me tienes que hacer la del tucán...» |
-| 6 | A | ❓ Pregunta sobre vosotros | «¿Qué sonido sé hacer con la boca?» | *pájaro*, *semáforo* (las dos valen) | «O vuela o te lleva a tu casa» |
+| 1 | A | ❓ Pregunta sobre vosotros | «¿Cuál es nuestro viaje soñado?» | *Japón* | «Drift y uwu» |
+| 2 | R | 🧩 Acertijo | «Me llevas en la cabeza y no soy sombrero; si te vas al suelo, soy yo quien da la cara.» | *casco*, *el casco*, *un casco* | «Sin mí, ni se te ocurra arrancar la moto» |
+| 3 | L | 🃏 Memory | 12 cartas boca abajo (6 parejas). Se supera al emparejar todas. | — | — |
+| 4 | A | ❓ Pregunta sobre vosotros | «¿Cuál es la marca de tubo de escape que quiero ponerle a la moto?» | *Ixil* | «Si no lo sabes me tienes que hacer la del tucán...» |
+| 5 | B | 🎵 Simón dice | «Repite la secuencia de los tomatitos 🍅» (minijuego, ver abajo) | — | — |
+| 6 | A | 🧺 Atrapa tomatitos | «Atrapa 25 tomatitos antes de que se acabe el tiempo 🍅» (minijuego, ver abajo) | — | — |
 | 7 | M | 🧩 Acertijo | «Tengo agujas y no sé coser, tengo números y no sé contar.» | *reloj*, *un reloj*, *el reloj* | «Me miras cuando llegas tarde» |
 | 8 | H | 💌 Reto final | Escribir en una frase por qué te quiere. | Cualquier frase de **mínimo 3 palabras** (el botón no se activa antes), para que no pase sin escribirla | — |
 
 - **Memory:** 12 cartas con dorso de tomatito. Al darles la vuelta salen 6 parejas: 🍅 🏍️ ⭐ ❤️ 🌙 🎁.
-- **Atrapa tomatitos (prueba 2):** caen tomatitos 🍅 y alguna zanahoria 🥕. Tiene 25 segundos para atrapar 25 tomatitos tocándolos; cada zanahoria tocada resta 2. Botón «¡Empezar!». Si se acaba el tiempo: «¡Casi! Prueba otra vez 💪» y botón «Otra vez». Sustituye al acertijo del agujero.
+- **Atrapa tomatitos (prueba 6):** caen tomatitos 🍅 y alguna zanahoria 🥕. Tiene 25 segundos para atrapar 25 tomatitos tocándolos, **mínimo uno por segundo**: si en algún momento lleva menos tomatitos que segundos han pasado, pierde (los 2 primeros segundos no cuentan, lo que tardan en bajar). También caen manzanas rojas 🍎, que se confunden con el tomate: cada zanahoria resta 2 y cada manzana resta 1. Botón «¡Empezar!». Si se acaba el tiempo: «¡Casi! Prueba otra vez 💪» y botón «Otra vez». Sustituye al acertijo del agujero.
+- **Simón dice (prueba 5):** cuatro botones de colores que se iluminan con su nota; tiene que repetir la secuencia, que crece en uno cada ronda y va cada vez más rápida, hasta 8. Arriba, 8 tomatitos que se rellenan al acertar cada secuencia (empiezan todos vacíos). Tras acertar una, ~1 s de pausa y ~1 s más antes de enseñar la siguiente. Si se equivoca: «¡Casi! Prueba otra vez 💪» y «Otra vez», desde el principio. Botón «¡Empezar!».
 - La respuesta del reto 8 se guarda y se muestra en el panel de Miguel.
 
 ### 3.3 Anagrama
 
 - Al conseguir las 8 letras: «¡Ya tienes todas las letras! Ordénalas y descubre qué nos espera 🧳»
 - Las 8 fichas se sueltan y se mezclan; ella las arrastra a 8 casillas.
-- **Si las coloca todas y el orden no es *ALHAMBRA*:** las fichas tiemblan y **se quedan donde estaban** (no se desordenan), para que pueda seguir moviéndolas. Texto: «Casi… prueba otro orden 🤔»
+- **Si las coloca todas y el orden no es *ALHAMBRA*:** las fichas tiemblan y **se quedan donde estaban** (no se desordenan), para que pueda seguir moviéndolas. Puede quitar cualquier letra tocándola o sacándola de su casilla, y tiene los botones «⌫ Borrar» (la última) y «Borrar todo». Texto: «Casi… prueba otro orden 🤔»
 - **Si acierta:** las fichas se iluminan una a una, estalla el confeti y sale en dos partes: arriba, grande, «¡LA ALHAMBRA! 😍» y debajo «Prepárate, que este finde la vas a tener muy cerquita…» → revelación.
 
-### 3.4 Adivina el destino (tras superar los dos minijuegos)
+### 3.4 Adivina el destino (tras superar los minijuegos)
 
-- Botón secundario pequeño: «¿Ya lo sabes? Adivina el destino». No aparece hasta superar las pruebas 1 y 2.
+- Botón secundario pequeño: «¿Ya lo sabes? Adivina el destino». No aparece hasta superar los minijuegos (pruebas 3, 5 y 6).
 - Respuestas válidas: *Alhambra*, *la Alhambra* o *Granada*.
   - Si escribe *Alhambra*: sale el texto de acierto del anagrama (arriba «¡LA ALHAMBRA! 😍», debajo «Prepárate, que este finde la vas a tener muy cerquita…») → revelación.
   - Si escribe *Granada*: va directa a la revelación.
@@ -209,7 +211,7 @@ Ella todavía no sabe nada del viaje. Funciona desde que escanea el QR, sin bloq
 
 - Titular: «¡Nos vamos a Granada! Del 8 al 10 de enero, solos tú y yo.»
 - Mensaje de Miguel:
-  > «Este año los Reyes han venido con un regalo un poco distinto: un finde entero para nosotros dos. Sin prisas, sin planes de nadie más, solo tú y yo. Te lo mereces todo, tomatita, y esto es solo el principio. Ve preparando la maleta… 🍅»
+  > «Este año los Reyes han venido con un regalo un poco distinto, un finde entero para nosotros dos. Sin prisas, sin planes de nadie más, solo tú y yo. Te lo mereces todo, tomatita, y esto es solo el principio. Ve preparando la maleta… 🍅»
 - Cuenta atrás en directo hasta el **viernes 8 de enero de 2027 a las 16:00, hora de Madrid** (Europe/Madrid): días, horas, minutos y segundos.
 - Cuando la cuenta atrás llega a cero, en su lugar sale: «¡Hoy es el día! 🧳 La aventura empieza en cuanto lleguemos.»
 - Botón: «Preparar la maleta 🧳»
@@ -431,7 +433,7 @@ La Alhambra es la última parada. Al terminarla se abre el cierre (6.3), que no 
 - **Palabra clave:** *Leones*
 - **Pantalla:** «Llevamos todo el finde mirándola desde fuera… hoy es nuestra 🏰»
 - **Reto:** 📷 «Una foto de los dos en tu rincón favorito de la Alhambra 📷»
-- **Frase de Miguel:** «Te he traído a ver el sitio más bonito de Granada, y aun así no es la mitad de bonito de lo que eres tú.»
+- **Frase de Miguel:** «Te he traído a ver el sitio más bonito de Granada, y aun así lo que más me ha gustado hoy has sido tú.»
 - **Puntos:** +10 🍅
 - **Nombre corto** (mapa y collage): «La Alhambra».
 
@@ -453,6 +455,7 @@ Se abre al terminar la Alhambra, cuando Miguel pulsa «Abrir el cofre 🎁» en 
    - Texto: «Canjea tus tomatitos por lo que quieras… te los debo 😏»
    - Vales: un masaje · ella elige peli y cena una noche · una ruta en moto donde ella diga. Cada uno cuesta un tercio de lo que haya reunido (sección 2.3)
    - Botón «Canjear» en cada vale; canjear **gasta** sus tomatitos y siempre le llegan para los tres. Al canjear, el contador baja con animación, el vale se marca con un sello rojo «Canjeado» y aparece en el panel de Miguel.
+   - Desde el primer canje, debajo de los vales, también el botón «Guardar mis vales 📥».
    - Botón: «Seguir ➜»
    - **Icono 🎟️:** una vez vista la tienda por primera vez, sale siempre arriba, al lado del contador de tomatitos, aunque no haya canjeado nada. Abre la tienda para canjear los que queden (con los tres canjeados se titula «Mis vales») y, desde el primer canje, el botón «Guardar mis vales 📥», que los guarda en una imagen (en el móvil con el menú de compartir: galería, correo, WhatsApp…).
 4. **La pregunta** (en su propia pantalla; no es un reto de la Alhambra, para que la parada no se quede a medias):
@@ -481,12 +484,12 @@ Se abre al terminar la Alhambra, cuando Miguel pulsa «Abrir el cofre 🎁» en 
 | Fase | Dónde | Respuestas válidas | Palabra clave |
 |---|---|---|---|
 | 0 | Bloqueo | botón «SÍ» | — |
-| 0 | Prueba 1 | minijuego Memory | — |
-| 0 | Prueba 2 | minijuego «Atrapa tomatitos» | — |
-| 0 | Prueba 3 | *Japón* | — |
-| 0 | Prueba 4 | *casco* / *el casco* / *un casco* | — |
-| 0 | Prueba 5 | *Ixil* | — |
-| 0 | Prueba 6 | *pájaro* / *semáforo* | — |
+| 0 | Prueba 1 | *Japón* | — |
+| 0 | Prueba 2 | *casco* / *el casco* / *un casco* | — |
+| 0 | Prueba 3 | minijuego Memory | — |
+| 0 | Prueba 4 | *Ixil* | — |
+| 0 | Prueba 5 | minijuego «Simón dice» | — |
+| 0 | Prueba 6 | minijuego «Atrapa tomatitos» | — |
 | 0 | Prueba 7 | *reloj* / *un reloj* / *el reloj* | — |
 | 0 | Prueba 8 | cualquier texto | — |
 | 0 | Anagrama | *ALHAMBRA* | — |
@@ -520,6 +523,7 @@ Se abre al terminar la Alhambra, cuando Miguel pulsa «Abrir el cofre 🎁» en 
 - **Mascota:** dos tomatitos dibujados en SVG (él y ella), cogidos de la mano. Aparecen celebrando en cada parada superada y cambian de pose según la pantalla: asomando, con gafas de sol y maleta, con medalla…
 - **Ilustraciones de cabecera de cada parada:** un piso con ventana para el apartamento, una tetera, un farol junto al río para el Paseo de los Tristes, un sombrero o un taco para Mi México, un churro con su taza, un pavo real, una caña con tapa, un sol poniéndose, una copa de vino para la cena, el techo de estrellas del Bañuelo, la fuente del Patio de los Leones bajo un arco nazarí para la Alhambra (icono del mapa: un arco nazarí) y un cofre para el cierre.
 - **Formato:** solo móvil, vertical. En escritorio basta con centrarla a ancho de móvil.
+- **Sin scroll** en las pantallas que no sean largas: se ajustan al alto del móvil. Las largas (billete, maleta, mapa, retos, cartas) sí se deslizan.
 - Respetar siempre la regla de la sección 2.8 (nada de Granada antes de la revelación).
 
 ### 8.2 Intro al abrir la app (≈1,5 s en total, no lenta)
@@ -539,6 +543,8 @@ Sale **solo la primera vez que abre la web cada día** (se guarda en localStorag
 - **Detalles:** washi tape sujetando tarjetas y fotos, marcos tipo polaroid y subrayados a rotulador en los títulos.
 - Respetar `prefers-reduced-motion`: reducir animaciones flotantes y confeti, pero mantener la intro de forma breve.
 
+- **Ningún adorno encima de un texto ni de una imagen:** iconos flotantes, pegatinas y garabatos si en su sitio tocarían algo (letras, dibujos, fotos, botones, tarjetas u otro adorno), se mueven al hueco libre más cercano. No se quitan.
+
 ### 8.4 Pantallas
 
 #### Pantalla 1 · Bloqueo
@@ -554,8 +560,8 @@ Sale **solo la primera vez que abre la web cada día** (se guarda en localStorag
 #### Pantalla 2 · Juego de las letras y anagrama
 1. **Cabecera:** «¿Adónde nos vamos?» en manuscrita roja, con una pegatina de avión de papel ✈️ en la esquina.
 2. **Las 8 casillas:** fila de 8 fichas tipo Scrabble con borde de madera. Las vacías llevan «?» y las conseguidas muestran su letra con un brillo. En pantallas estrechas, que quepan en una fila (fichas más pequeñas) o en dos filas de 4.
-3. **Las 8 pruebas:** tarjetas de papel en cuadrícula de 2 columnas, cada una con su icono y número (❓ pregunta, 🧩 acertijo, 🃏 memory, 🧺 atrapa tomatitos, 💌 reto final). Estados: bloqueada (candado), abierta (la que toca) o superada (check verde y su letra).
-4. **Botón secundario** pequeño: «¿Ya lo sabes? Adivina el destino» (solo tras superar los dos minijuegos).
+3. **Las 8 pruebas:** tarjetas de papel en cuadrícula de 2 columnas, cada una con su icono y número (❓ pregunta, 🧩 acertijo, 🃏 memory, 🎵 Simón dice, 🧺 atrapa tomatitos, 💌 reto final). Estados: bloqueada (candado), abierta (la que toca) o superada (check verde y su letra).
+4. **Botón secundario** pequeño: «¿Ya lo sabes? Adivina el destino» (solo tras superar los minijuegos).
 - **Al abrir una prueba:** tarjeta grande encima con la pregunta, el campo de respuesta y el botón «Comprobar».
   - Si falla: la tarjeta tiembla. A los 3 fallos aparece «💡 Pista».
   - Si acierta: la letra sale volando de la tarjeta hasta su casilla, el contador suma +5 🍅 y los tomatitos aplauden.
@@ -594,7 +600,7 @@ Cada parada pasa por 4 estados en la misma pantalla:
    - Las paradas sin pista (el piso) empiezan directamente en el estado 2.
 2. **Palabra clave:** candado grande dibujado con el texto común «Cuando lleguemos, pídeme la palabra secreta 🔑» (o el texto propio del piso), campo y botón «Desbloquear». Si acierta, el candado se abre con chispas.
 3. **Pantalla y reto:** el texto de bienvenida en manuscrita y los retos como tarjetas de misión con icono:
-   - 📷 Foto: botón «Subir foto»; la foto queda en un marco polaroid ladeado.
+   - 📷 Foto: botón «Hacer foto»; la foto queda en un marco polaroid ladeado.
    - ✍️ Escribir: campo de texto con fondo de libreta y botón «Guardar».
    - 🎮 Otros (piedra, papel o tijera; tapa a ciegas; pavo real con la cola abierta): botones grandes.
    - Al completar todos los retos se activa «Reclamar premio 🎁».
@@ -612,7 +618,7 @@ Cada parada pasa por 4 estados en la misma pantalla:
    - **Oculta desde el panel:** no aparece y el camino se une sin hueco.
    - **Opcional saltada** (sigue pendiente pero ya se ha llegado a una parada posterior): tampoco aparece, el camino se une sin hueco.
 4. **Los tomatitos** caminan cogidos de la mano y se colocan en la parada activa. Al superar una, avanzan por el camino hasta la siguiente. Debajo de ellos, el último texto de enlace.
-5. **Al final del camino**, justo después de la Alhambra: un cofre cerrado con candado, sin rótulo. Brilla cuando Miguel pulsa «Abrir el cofre 🎁». Una vez abierto se queda abierto, y al tocarlo ella vuelve al cierre cuando quiera, pero sin marcador ni tienda (está en el icono 🎟️): va directa a la pregunta o, si ya la contestó, a sus respuestas, el collage y el mensaje.
+5. **Al final del camino**, justo después de la Alhambra: un cofre cerrado con candado, sin rótulo. Brilla cuando Miguel pulsa «Abrir el cofre 🎁». Una vez abierto se queda abierto, y al tocarlo ella vuelve al cierre cuando quiera, pero sin marcador ni tienda (está en el icono 🎟️): va directa a la pregunta o, si ya la contestó, a sus respuestas, el collage y el mensaje. Una vez que ha llegado al mensaje final, al volver a tocar el cofre sale **solo la pantalla de los collages** (con sus descargas y sin «Una última cosa… ➜»).
 6. **Adornos:** nubes, estrellas, pequeñas motos y corazones dibujados en los márgenes.
 - **Hasta el viernes:** además, lo de la sección 3.7 (texto, cuenta atrás pequeña e iconos del billete y la maleta).
 
@@ -646,7 +652,7 @@ Más sobrio y funcional, pero con la misma paleta para que no desentone. Pensado
    - Botón «Reiniciar parada», por si algo se tuerce
    - En la Alhambra: la nota fija «Alhambra 12:00. La entrada a los Palacios Nazaríes es a hora exacta. Llevad los dos el DNI. Al acabar, buscad un rincón tranquilo y abre el cofre.», el texto del mensaje final y, cuando la parada está superada, el botón **«Abrir el cofre 🎁»**
    - En la cena del sábado: el nombre real del restaurante (Carmen El Agua, 20:15), que ella nunca ve, el botón **«Abrir carta 💌»** y esta nota fija: «Menú degustación sorpresa + rosa. Pide que saquen la rosa con el postre y pulsa "Abrir carta" en ese momento.»
-   - En la Fase 0: en qué prueba va, sus fallos y las respuestas válidas de cada prueba
+   - En la Fase 0: en qué prueba va, sus fallos y las respuestas válidas de cada prueba, y dos botones por si se atasca: «✅ Dar por superada» (lo que toque: el bloqueo, la prueba abierta con su letra y sus 5 🍅, o el anagrama) y «↩️ Volver atrás» (quita la última letra y sus puntos).
 4. **Sus respuestas:** todo lo que ha escrito (el reto 8 de las letras, el té más raro, el nombre nuevo del paseo, lo que pediría en Japón, la tapa a ciegas, el deseo 2027, lo de antes de que acabe el año, el número de estrellas…), según vaya llegando.
 5. **Vales canjeados:** los de la tienda que le toca cumplir.
 6. **Fotos:** botón «Descargar todas las fotos» (sección 10.3).
@@ -677,7 +683,7 @@ Más sobrio y funcional, pero con la misma paleta para que no desentone. Pensado
 ### 10.1 Fotos
 
 - Se suben desde los retos 📷 o desde el botón libre 📷 (que existe a partir de la primera parada del viernes).
-- `<input type="file" accept="image/*">` (cámara o galería). Ojo con HEIC en iPhone: comprobar que llega como JPEG o convertirlo.
+- Al pulsar sale un menú: «Abrir la cámara 📷» o «Elegir de la galería 🖼️» (en los retos y en el botón libre). En Android la cámara va **dentro de la web** (`getUserMedia`, solo con https), porque al abrir la del móvil el sistema puede cerrar la página y se pierde la foto; en iPhone se usa la suya. Ojo con HEIC en iPhone: comprobar que llega como JPEG o convertirlo.
 - Se guardan en Supabase Storage a **resolución original, sin comprimir**.
 - Además se generan versiones ligeras para que la web vaya fluida: una **miniatura** (~400 px, para el mapa y las polaroids pequeñas) y una **versión media** (~1200 px, para el collage). Se pueden generar en el cliente antes de subir.
 - Cada foto guarda: parada asociada (o «libre»), día, hora y tipo (reto o libre).
@@ -695,6 +701,8 @@ Más sobrio y funcional, pero con la misma paleta para que no desentone. Pensado
   3. **Adornos:** pegatinas repartidas entre las fotos (la Alhambra, una tetera, un pavo real, un churro, una moto, granadas y corazones) y garabatos de estrellas y flechas.
   4. **Pie:** los dos tomatitos cogidos de la mano con el total real de puntos («🍅 × [total] tomatitos») y la firma «Tomatito & Tomatita».
 - **Se adapta solo:** según cuántas fotos haya (de unas 8 a unas 30), la distribución se reajusta para que siempre quede lleno y equilibrado, sin huecos ni fotos solapadas de más. La rotación aleatoria usa una semilla fija, para que el collage salga igual cada vez que se genera.
+- **Tope de 30 fotos** en el collage: entran todas las de reto y, de las libres, una muestra repartida en el tiempo. La descarga de «todas las fotos» sí lleva todas. Con muchas fotos, también se colocan a los lados de la central.
+- **Dos collages**, uno debajo de otro y sin rótulo, cada uno con su «Descargar collage 📥»: uno solo con fotos y otro con fotos y sus frases (los pósits del cierre, como notas junto a la foto central; si una parada se ocultó, su nota no sale).
 - Esperar a que carguen las fuentes (`document.fonts.ready`) y las imágenes antes de dibujar.
 - **Descarga del collage:** en el móvil, con el menú nativo de compartir (`navigator.share` con el archivo) para que pueda pulsar «Guardar imagen»; si no está disponible, descarga normal del PNG. En el ordenador, descarga directa del PNG.
 

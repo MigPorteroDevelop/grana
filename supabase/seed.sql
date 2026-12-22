@@ -19,7 +19,8 @@ insert into content (key, value) values
 ('letters', $j${
   "order": ["A", "R", "L", "A", "B", "A", "M", "H"],
   "points_per_letter": 5,
-  "hint_after_fails": 3
+  "hint_after_fails": 3,
+  "skip_button": "Saltar este juego ⏭️"
 }$j$::jsonb),
 
 ('memory', $j${
@@ -30,8 +31,14 @@ insert into content (key, value) values
   "target": 25,
   "seconds": 25,
   "good": "🍅",
-  "bad": ["🥕"],
-  "bad_penalty": 2,
+  "bad": [{ "emoji": "🥕", "penalty": 2 }, { "emoji": "🍎", "penalty": 1 }],
+  "start": "¡Empezar!",
+  "retry": "¡Casi! Prueba otra vez 💪",
+  "retry_button": "Otra vez"
+}$j$::jsonb),
+
+('simon_game', $j${
+  "length": 8,
   "start": "¡Empezar!",
   "retry": "¡Casi! Prueba otra vez 💪",
   "retry_button": "Otra vez"
@@ -133,19 +140,20 @@ on conflict (key) do update set value = excluded.value;
 -- ───────────────────────── Fase 0 · las 8 pruebas ─────────────────────────
 
 insert into phase0_challenges (id, letter, kind, icon, prompt, answers, accept_any, hint) values
-(1, 'A', 'memory',   '🃏', null,
+(1, 'A', 'question', '❓', $$¿Cuál es nuestro viaje soñado?$$,
+   array['japón'], false, $$Drift y uwu$$),
+(2, 'R', 'riddle',   '🧩', $$Me llevas en la cabeza y no soy sombrero; si te vas al suelo, soy yo quien da la cara.$$,
+   array['casco', 'el casco', 'un casco'], false, $$Sin mí, ni se te ocurra arrancar la moto$$),
+(3, 'L', 'memory',   '🃏', null,
+   '{}', false, null),
+(4, 'A', 'question', '❓', $$¿Cuál es la marca de tubo de escape que quiero ponerle a la moto?$$,
+   array['ixil'], false, $$Si no lo sabes me tienes que hacer la del tucán...$$),
+-- Minijuego «Simón dice» (sustituye a la pregunta del sonido). Configuración en content.simon_game.
+(5, 'B', 'simon',    '🎵', $$Repite la secuencia de los tomatitos 🍅$$,
    '{}', false, null),
 -- Minijuego «Atrapa tomatitos» (sustituye al acertijo del agujero). Configuración en content.catch_game.
-(2, 'R', 'catch',    '🧺', $$Atrapa 25 tomatitos antes de que se acabe el tiempo 🍅$$,
+(6, 'A', 'catch',    '🧺', $$Atrapa 25 tomatitos antes de que se acabe el tiempo 🍅$$,
    '{}', false, null),
-(3, 'L', 'question', '❓', $$¿Cuál es nuestro viaje soñado?$$,
-   array['japón'], false, $$Drift y uwu$$),
-(4, 'A', 'riddle',   '🧩', $$Me llevas en la cabeza y no soy sombrero; si te vas al suelo, soy yo quien da la cara.$$,
-   array['casco', 'el casco', 'un casco'], false, $$Sin mí, ni se te ocurra arrancar la moto$$),
-(5, 'B', 'question', '❓', $$¿Cuál es la marca de tubo de escape que quiero ponerle a la moto?$$,
-   array['ixil'], false, $$Si no lo sabes me tienes que hacer la del tucán...$$),
-(6, 'A', 'question', '❓', $$¿Qué sonido sé hacer con la boca?$$,
-   array['pájaro', 'semáforo'], false, $$O vuela o te lleva a tu casa$$),
 (7, 'M', 'riddle',   '🧩', $$Tengo agujas y no sé coser, tengo números y no sé contar.$$,
    array['reloj', 'un reloj', 'el reloj'], false, $$Me miras cuando llegas tarde$$),
 (8, 'H', 'final',    '💌', $$Escribe en una frase por qué me quieres 💌$$,
@@ -241,8 +249,8 @@ insert into stops (
   ]$j$::jsonb, null,
   $$Da igual el país, mi sitio favorito del mundo es la mesa en la que estés tú.$$, null,
   $j$[
-    { "notHidden": ["churros"], "text": "Mañana empieza temprano y dulce… descansa, tomatita 🌙" },
-    { "hidden": ["churros"], "text": "Mañana más sorpresas… descansa, tomatita 🌙" }
+    { "notHidden": ["churros"], "text": "Mañana empieza temprano y dulce… 🌙" },
+    { "hidden": ["churros"], "text": "Mañana más sorpresas… 🌙" }
   ]$j$::jsonb,
   $$Mi México · C/ Elvira, 85 · 21:00$$, null),
 
@@ -358,7 +366,7 @@ Gracias por elegirme. Yo te elijo a ti, hoy y todos los días.
 
 Tu tomatito 🍅$$,
   $j$[
-    { "text": "Mañana todavía quedan sorpresas… descansa, tomatita 🌙" }
+    { "text": "Mañana todavía quedan sorpresas… 🌙" }
   ]$j$::jsonb,
   $$Carmen El Agua · Placeta del Aljibe de Trillo, 7, Albaicín · 20:15$$,
   $$Menú degustación sorpresa + rosa. Pide que saquen la rosa con el postre y pulsa "Abrir carta" en ese momento.$$),
@@ -393,7 +401,7 @@ Tu tomatito 🍅$$,
   $j$[
     { "id": "foto", "type": "photo", "label": "Una foto de los dos en tu rincón favorito de la Alhambra 📷" }
   ]$j$::jsonb, null,
-  $$TTe he traído a ver el sitio más bonito de Granada, y aun así no es la mitad de bonito de lo que eres tú.$$, null,
+  $$Te he traído a ver el sitio más bonito de Granada, y aun así lo que más me ha gustado hoy has sido tú.$$, null,
   $j$[
     { "text": "Ya casi… queda lo último." }
   ]$j$::jsonb,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { saveAllPhotos } from "@/lib/client/share";
 import type { AdminState, AdminStop } from "@/lib/game/admin-state";
 import type { AdminAction } from "@/app/api/admin/action/route";
 
@@ -85,7 +86,7 @@ function Card({ title, children, className = "" }: { title?: string; children: R
 function Answers({ label, values }: { label: string; values: string[] }) {
   return (
     <p className="text-sm">
-      <span className="text-ink/60">{label}: </span>
+      <span className="text-ink/60">{label}, </span>
       <span className="font-semibold">{values.join(" · ")}</span>
     </p>
   );
@@ -139,7 +140,7 @@ export function Panel({
         </Btn>
       </Card>
 
-      <Phase0Card p={state.phase0} />
+      <Phase0Card p={state.phase0} act={act} busy={busy} />
 
       {PHASES.map(({ phase, title }) => (
         <div key={phase} className="flex flex-col gap-3">
@@ -184,6 +185,10 @@ export function Panel({
         )}
       </Card>
 
+      <Card title="Fotos">
+        <PhotosBtn photos={state.photos} />
+      </Card>
+
       <DangerZone act={act} busy={busy} />
 
       <button
@@ -206,7 +211,7 @@ function CurrentCard({ state, act, busy }: { state: AdminState; act: Act; busy: 
   const target = current ?? next;
 
   return (
-    <section className="sticky top-2 z-10 rounded-2xl bg-tomato p-4 text-white shadow-lg">
+    <section className="sticky top-2 z-10 rounded-2xl bg-tomato px-3 py-2.5 text-white shadow-lg">
       {!target ? (
         <>
           <p className="py-4 text-center font-hand text-3xl">Ruta terminada 🏆</p>
@@ -214,31 +219,30 @@ function CurrentCard({ state, act, busy }: { state: AdminState; act: Act; busy: 
         </>
       ) : (
         <>
-          <p className="text-xs font-bold tracking-wide uppercase opacity-80">
-            {current ? STATUS_LABEL[current.status] : "Siguiente (sin activar)"}
-          </p>
-          <p className="text-lg font-bold">
+          <p className="truncate text-sm font-bold">
+            <span className="text-[0.65rem] tracking-wide uppercase opacity-80">
+              {current ? STATUS_LABEL[current.status] : "Siguiente (sin activar)"} ·{" "}
+            </span>
             {target.icon} {target.name}
           </p>
-          <p className="mt-1 text-xs opacity-80">🔑 Palabra clave</p>
-          <p className="text-5xl leading-none font-black tracking-wide break-words uppercase">
-            {target.keywords[0]}
+          <p className="mt-0.5 text-2xl leading-tight font-black tracking-wide break-words uppercase">
+            🔑 {target.keywords[0]}
           </p>
           {target.keywords.length > 1 && (
-            <p className="mt-1 text-sm opacity-90">también: {target.keywords.slice(1).join(" · ")}</p>
+            <p className="text-xs opacity-90">también, {target.keywords.slice(1).join(" · ")}</p>
           )}
           {target.pre && (
-            <p className="mt-2 text-sm">
-              <span className="opacity-80">{target.pre.type === "guess" ? "Adivina el sitio" : "Pregunta previa"}: </span>
+            <p className="mt-1 text-xs">
+              <span className="opacity-80">{target.pre.type === "guess" ? "Adivina el sitio" : "Pregunta previa"}, </span>
               <b>{target.pre.answers.join(" · ")}</b>
               {current && <span className="opacity-80">{target.pre.solved ? " ✅ acertada" : ` (${target.pre.fails} fallos)`}</span>}
             </p>
           )}
           {current && current.keywordFails > 0 && current.status === "active" && (
-            <p className="text-sm opacity-80">Fallos con la palabra clave: {current.keywordFails}</p>
+            <p className="text-xs opacity-80">Fallos con la palabra clave, {current.keywordFails}</p>
           )}
 
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="mt-2 grid grid-cols-2 gap-2">
             <Btn tone="light" onClick={() => act({ action: "activateNext" })} disabled={busy || !!current || !next}>
               Activar siguiente
             </Btn>
@@ -260,7 +264,7 @@ function CurrentCard({ state, act, busy }: { state: AdminState; act: Act; busy: 
               {current.letterReleased ? "Abierto ✅" : current.releaseLabel}
             </Btn>
           )}
-          <p className="mt-2 text-xs opacity-80">{state.reminder}</p>
+          <p className="mt-1.5 text-[0.7rem] leading-snug opacity-80">{state.reminder}</p>
         </>
       )}
     </section>
@@ -288,13 +292,13 @@ function ChestBtn({ state, act, busy, tone }: { state: AdminState; act: Act; bus
 
 // ───────── 3. Fase 0 ─────────
 
-function Phase0Card({ p }: { p: AdminState["phase0"] }) {
+function Phase0Card({ p, act, busy }: { p: AdminState["phase0"]; act: Act; busy: boolean }) {
   const solved = p.challenges.filter((c) => c.solved).length;
   const where = !p.lockPassed
     ? "En el bloqueo"
     : p.revealedAt
       ? `Revelado por ${p.revealedBy} · ${clock(p.revealedAt)}`
-      : `Letras: ${solved}/8`;
+      : `Letras, ${solved}/8`;
 
   // Plegable: desplegada mientras dura la Fase 0; tras la revelación, plegada (no hay nada que controlar).
   return (
@@ -306,6 +310,24 @@ function Phase0Card({ p }: { p: AdminState["phase0"] }) {
         </span>
         <span className="text-xl text-ink/50 transition group-open:rotate-180">▾</span>
       </summary>
+      {/* Por si se atasca: dar por superado lo que toca, o deshacer la última letra. */}
+      {!p.revealedAt && (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <Btn
+            disabled={busy}
+            onClick={() => confirm(`¿${p.passLabel}?`) && act({ action: "phase0Pass" })}
+          >
+            ✅ {p.passLabel}
+          </Btn>
+          <Btn
+            tone="ghost"
+            disabled={busy || !p.canGoBack}
+            onClick={() => confirm("¿Volver atrás? Se quita la última letra y sus 5 🍅.") && act({ action: "phase0Back" })}
+          >
+            ↩️ Volver atrás
+          </Btn>
+        </div>
+      )}
       <div className="mt-3 flex flex-col gap-1">
         <Answers label={`Bloqueo (${p.lockFails} fallos)`} values={p.lockAnswers} />
         <Answers label={`Adivina el destino (${p.destinationFails} fallos)`} values={p.destinationAnswers} />
@@ -323,7 +345,7 @@ function Phase0Card({ p }: { p: AdminState["phase0"] }) {
               {c.fails > 0 && <span className="font-normal text-ink/60"> · {c.fails} fallos</span>}
             </p>
             {c.prompt && <p className="text-ink/70">{c.prompt}</p>}
-            {c.kind !== "memory" && c.kind !== "catch" && <Answers label="Vale" values={c.answers} />}
+            {c.answers.length > 0 && <Answers label="Vale" values={c.answers} />}
           </li>
         ))}
       </ol>
@@ -451,6 +473,29 @@ function StopCard({ stop, state, act, busy }: { stop: AdminStop; state: AdminSta
   );
 }
 
+// ───────── 6. Fotos ─────────
+
+function PhotosBtn({ photos }: { photos: AdminState["photos"] }) {
+  const [busy, setBusy] = useState(false);
+  if (!photos.length) return <p className="text-sm text-ink/60">Ninguna todavía.</p>;
+  return (
+    <Btn
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await saveAllPhotos(photos);
+        } finally {
+          setBusy(false);
+        }
+      }}
+      disabled={busy}
+      className="w-full"
+    >
+      {busy ? "Preparando las fotos…" : `Descargar todas las fotos (${photos.length})`}
+    </Btn>
+  );
+}
+
 // ───────── 7. Zona peligrosa ─────────
 
 function DangerZone({ act, busy }: { act: Act; busy: boolean }) {
@@ -465,7 +510,7 @@ function DangerZone({ act, busy }: { act: Act; busy: boolean }) {
       ) : (
         <div className="flex flex-col gap-2">
           <p className="text-sm">
-            Borra <b>todo</b>: progreso, respuestas, fotos, puntos y vales. No se puede deshacer.
+            Borra <b>todo</b>, progreso, respuestas, fotos, puntos y vales. No se puede deshacer.
           </p>
           <div className="grid grid-cols-2 gap-2">
             <Btn tone="ghost" onClick={() => setArmed(false)}>

@@ -20,6 +20,7 @@ export function Paper({
 }) {
   return (
     <div
+      data-solid
       className={`relative rounded-md bg-paper p-5 shadow-[0_2px_0_rgba(59,42,32,0.08),0_8px_24px_-12px_rgba(59,42,32,0.35)] ${className}`}
       style={{ rotate: `${tilt}deg` }}
     >
@@ -202,6 +203,7 @@ export function Sticker({
   return (
     <span
       aria-hidden
+      data-decor
       className={`pointer-events-none absolute rounded-xl border-2 border-white bg-paper px-2 py-1 font-hand text-lg font-bold text-tomato shadow-md select-none ${className}`}
       style={{ rotate: `${tilt}deg` }}
     >

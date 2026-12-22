@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { Closing } from "./closing/Closing";
 import { MyVouchers } from "./closing/MyVouchers";
 import { COUNTER_SLOT } from "@/components/ui/TomatoCounter";
+import { FreePhotoButton } from "./FreePhotoButton";
 import { inProgress, TripMap } from "./map/TripMap";
 import { Revelation } from "./Revelation";
 import { StopScreen } from "./stop/StopScreen";
@@ -138,6 +139,7 @@ export default function TripApp({ state, justRevealed }: { state: TripState; jus
         {view.name === "stop" && <StopScreen state={state} n={view.n} onBack={() => go({ name: "map" })} />}
       </motion.div>
     </AnimatePresence>
+    {state.freePhoto && <FreePhotoButton />}
     </>
   );
 }

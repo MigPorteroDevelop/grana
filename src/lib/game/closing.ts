@@ -15,6 +15,8 @@ import { priceVouchers } from "./vouchers";
 export const CHEST_ID = "cofre";
 /** «Lo que más te ha gustado del finde»: se pregunta en el cierre, no en la parada. */
 export const QUESTION_ID = "gustado";
+/** Ya ha visto el cierre entero (hasta el mensaje final): al volver, solo los collages. */
+export const SEEN_ID = "cierre_visto";
 export type ChestState = "locked" | "ready" | "open";
 
 export function chestState(answers: AnswerRow[]): ChestState {
@@ -37,6 +39,14 @@ export async function openChest() {
   const chest = chestState(await getAnswers(STOP_IDS.last));
   if (chest === "locked") throw new GameError("not_allowed", "Miguel aún no ha abierto el cofre");
   if (chest === "ready") await saveAnswer(STOP_IDS.last, CHEST_ID, "abierto");
+  return { ok: true as const };
+}
+
+/** Ha llegado al mensaje final del cierre. */
+export async function closingSeen() {
+  const answers = await getAnswers(STOP_IDS.last);
+  if (chestState(answers) !== "open") throw new GameError("not_allowed", "El cofre está cerrado");
+  if (!answers.some((a) => a.challenge_id === SEEN_ID)) await saveAnswer(STOP_IDS.last, SEEN_ID, "sí");
   return { ok: true as const };
 }
 

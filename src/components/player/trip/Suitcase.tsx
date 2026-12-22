@@ -45,7 +45,7 @@ export function Suitcase({ state, onNext }: { state: TripState; onNext: () => vo
       {/* Etiqueta de equipaje (debajo del contador para que no la tape) */}
       <span
         aria-hidden
-        className="pointer-events-none absolute top-24 right-5 flex items-center gap-2 rounded-lg border-2 border-ink/70 bg-amber-100 py-1 pr-3 pl-2 font-hand text-xl font-bold text-ink shadow-md"
+        className="pointer-events-none absolute top-[7.5rem] right-5 flex items-center gap-2 rounded-lg border-2 border-ink/70 bg-amber-100 py-1 pr-3 pl-2 font-hand text-xl font-bold text-ink shadow-md"
         style={{ rotate: "9deg" }}
       >
         <span className="size-2.5 rounded-full border-2 border-ink/70 bg-cream" />
@@ -54,7 +54,7 @@ export function Suitcase({ state, onNext }: { state: TripState; onNext: () => vo
       <HandTitle className="self-start">Prepara la maleta</HandTitle>
 
       {/* Maleta abierta que se va llenando; con todo marcado, la tapa se cierra de golpe */}
-      <div className="relative mx-auto mt-6 h-56 w-72">
+      <div className="relative mx-auto mt-12 h-56 w-72">
         {/* Tapa: abierta hacia arriba (se ve el forro); al cerrar, gira sobre la bisagra */}
         <motion.div
           className={`absolute inset-x-0 top-0 h-28 rounded-t-3xl border-[3px] border-ink bg-terracotta ${allDone ? "z-20" : "z-0"}`}

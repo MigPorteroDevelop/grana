@@ -62,7 +62,7 @@ export function Revelation({ state, entrance, onNext }: { state: TripState; entr
         {r.button}
       </Button>
 
-      <div className="pointer-events-none -mt-2 -mb-6 w-32 self-end">
+      <div className="pointer-events-none -mt-2 -mb-6 w-32 self-start">
         <Tomatitos extra="sunglasses" anim="bounce" className="w-full" />
       </div>
     </main>

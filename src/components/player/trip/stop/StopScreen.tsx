@@ -39,7 +39,7 @@ export function StopScreen({ state, n, onBack }: { state: TripState; n: number; 
   }
 
   return (
-    <main className="relative flex min-h-dvh flex-col gap-6 px-4 pt-16 pb-12">
+    <main className="relative flex min-h-dvh flex-col gap-[clamp(0.6rem,2.4svh,1.5rem)] px-4 pt-[clamp(1rem,6svh,4rem)] pb-4">
       <button
         type="button"
         onClick={onBack}
@@ -76,12 +76,12 @@ function StopHeader({ stop, label }: { stop: StopView; label: string }) {
         initial={{ scale: 0.6, rotate: -8, opacity: 0 }}
         animate={{ scale: 1, rotate: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 220, damping: 13 }}
-        className="relative grid size-32 place-items-center rounded-full border-4 border-white bg-paper shadow-[0_8px_24px_-10px_rgba(59,42,32,0.45)]"
+        className="relative grid size-[clamp(4rem,13svh,8rem)] place-items-center rounded-full border-4 border-white bg-paper shadow-[0_8px_24px_-10px_rgba(59,42,32,0.45)]"
       >
         <span aria-hidden className="absolute inset-2 rounded-full border-2 border-dashed border-tomato/35" />
-        <span className="text-6xl drop-shadow">{stop.icon ?? "❓"}</span>
-        <span aria-hidden className="absolute -top-1 -right-2 rotate-12 text-xl">✨</span>
-        <span aria-hidden className="absolute -bottom-1 -left-2 -rotate-12 text-lg">❤️</span>
+        <span className="text-[clamp(2.1rem,6.4svh,3.75rem)] leading-none drop-shadow">{stop.icon ?? "❓"}</span>
+        <span aria-hidden data-decor className="absolute top-0 -right-9 rotate-12 text-xl">✨</span>
+        <span aria-hidden data-decor className="absolute bottom-0 -left-9 -rotate-12 text-lg">❤️</span>
       </motion.div>
       <span className="-rotate-2 rounded-lg bg-tomato px-3 py-0.5 font-hand text-2xl font-bold text-white shadow">{label}</span>
     </header>

@@ -12,13 +12,16 @@ function requireLetters(game: GameRow) {
   if (game.revealed_at) throw new GameError("not_allowed", "Ya se ha revelado el destino");
 }
 
+/** Minijuegos: el juego va en el cliente; el servidor solo lo da por superado. */
+export const isMinigame = (c: Phase0Row) => c.kind === "memory" || c.kind === "catch" || c.kind === "simon";
+
 export function nextOpenChallenge(all: Phase0Row[], solved: number[]): Phase0Row | null {
   return all.find((c) => !solved.includes(c.id)) ?? null;
 }
 
 /** «Adivina el destino» no se abre hasta superar los minijuegos, para que no se los salte. */
 export function canGuessDestination(all: Phase0Row[], solved: number[]): boolean {
-  return all.every((c) => (c.kind !== "memory" && c.kind !== "catch") || solved.includes(c.id));
+  return all.every((c) => !isMinigame(c) || solved.includes(c.id));
 }
 
 // ───────── Bloqueo ─────────
@@ -36,7 +39,7 @@ export async function submitLock(answer: string) {
 
 // ───────── Las 8 pruebas ─────────
 
-async function solve(game: GameRow, c: Phase0Row) {
+export async function solve(game: GameRow, c: Phase0Row) {
   const content = await getContent();
   const points = content.letters.points_per_letter;
   await updateGame({ phase0_solved: [...game.phase0_solved, c.id] });
@@ -52,7 +55,7 @@ export async function submitLetterChallenge(id: number, answer: string) {
   if (game.phase0_solved.includes(id)) return { correct: true as const, letter: c.letter, points: 0 };
   if (nextOpenChallenge(all, game.phase0_solved)?.id !== id)
     throw new GameError("not_allowed", `La prueba ${id} todavía no está abierta`);
-  if (c.kind === "memory" || c.kind === "catch")
+  if (isMinigame(c))
     throw new GameError("bad_request", "Los minijuegos se completan con su acción");
 
   const correct = c.accept_any ? wordCount(answer) >= MIN_FREE_TEXT_WORDS : matches(answer, c.answers);
@@ -66,16 +69,41 @@ export async function submitLetterChallenge(id: number, answer: string) {
   return solve(game, c);
 }
 
-/** Minijuegos (memory, atrapa tomatitos): el juego va en el cliente; aquí solo se da por superado. */
+/** Minijuegos (memory, atrapa tomatitos, Simón dice): aquí solo se da por superado. */
 export async function completeMinigame(id: number) {
   const [game, all] = await Promise.all([getGame(), getPhase0()]);
   requireLetters(game);
   const c = all.find((x) => x.id === id);
-  if (!c || (c.kind !== "memory" && c.kind !== "catch"))
+  if (!c || !isMinigame(c))
     throw new GameError("not_found", `La prueba ${id} no es un minijuego`);
   if (game.phase0_solved.includes(c.id)) return { correct: true as const, letter: c.letter, points: 0 };
   if (nextOpenChallenge(all, game.phase0_solved)?.id !== c.id)
     throw new GameError("not_allowed", `La prueba ${id} todavía no está abierta`);
+  return solve(game, c);
+}
+
+/** Minijuego perdido: cuenta el fallo. A los 3, puede saltarlo. */
+export async function failMinigame(id: number) {
+  const [game, all] = await Promise.all([getGame(), getPhase0()]);
+  requireLetters(game);
+  const c = all.find((x) => x.id === id);
+  if (!c || !isMinigame(c) || nextOpenChallenge(all, game.phase0_solved)?.id !== id) return { ok: false };
+  const fails = (game.phase0_fails[String(id)] ?? 0) + 1;
+  await updateGame({ phase0_fails: { ...game.phase0_fails, [String(id)]: fails } });
+  return { ok: true };
+}
+
+/** Saltar un minijuego tras 3 intentos fallidos: se le da la letra igual. */
+export async function skipMinigame(id: number) {
+  const [game, all, content] = await Promise.all([getGame(), getPhase0(), getContent()]);
+  requireLetters(game);
+  const c = all.find((x) => x.id === id);
+  if (!c || !isMinigame(c)) throw new GameError("not_found", `La prueba ${id} no es un minijuego`);
+  if (game.phase0_solved.includes(c.id)) return { correct: true as const, letter: c.letter, points: 0 };
+  if (nextOpenChallenge(all, game.phase0_solved)?.id !== c.id)
+    throw new GameError("not_allowed", `La prueba ${id} todavía no está abierta`);
+  if ((game.phase0_fails[String(id)] ?? 0) < content.letters.hint_after_fails)
+    throw new GameError("not_allowed", "Todavía no se puede saltar");
   return solve(game, c);
 }
 

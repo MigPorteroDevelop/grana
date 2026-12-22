@@ -12,7 +12,7 @@ import type { StopView, TripState } from "../types";
 export function ActiveStage({ stop, guess }: { stop: StopView; guess: TripState["guess"] }) {
   const pre = stop.pre;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-[clamp(0.75rem,2.6svh,1.5rem)]">
       {stop.activationText && (
         <p className="px-2 text-center font-hand text-2xl leading-snug font-bold text-ink/80">{stop.activationText}</p>
       )}
@@ -181,14 +181,14 @@ function KeywordLock({ stop }: { stop: StopView }) {
   }
 
   return (
-    <section className="flex flex-col items-center gap-4">
+    <section className="flex flex-col items-center gap-[clamp(0.5rem,2svh,1rem)]">
       <Shake ref={shake}>
         <Padlock open={open} />
       </Shake>
       <p className="px-3 text-center font-hand text-[1.7rem] leading-snug font-bold">{kw.prompt}</p>
       <form onSubmit={submit} className="flex w-full flex-col gap-3">
         <AnswerInput value={answer} onChange={(e) => setAnswer(e.target.value)} disabled={open} aria-label={kw.prompt} />
-        <Button type="submit" disabled={sending || open || !answer.trim()}>
+        <Button type="submit" disabled={sending || open || !answer.trim()} className="self-center px-10">
           Desbloquear
         </Button>
       </form>
@@ -204,7 +204,7 @@ function KeywordLock({ stop }: { stop: StopView }) {
 /** Candado dibujado; el arco salta al abrirse. */
 function Padlock({ open }: { open: boolean }) {
   return (
-    <svg viewBox="0 0 100 110" className="h-32 w-28" aria-hidden>
+    <svg viewBox="0 0 100 110" className="h-[clamp(3rem,11svh,8rem)] w-auto" aria-hidden>
       <motion.path
         d="M28 52 V34 a22 22 0 0 1 44 0 V52"
         fill="none"

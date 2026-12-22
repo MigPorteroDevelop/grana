@@ -6,6 +6,8 @@ import {
   activateNext,
   activateStop,
   giftTomatoes,
+  phase0Back,
+  phase0Pass,
   release,
   resetAll,
   resetStop,
@@ -26,6 +28,8 @@ const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("release"), stopId }),
   z.object({ action: z.literal("releaseChest") }),
   z.object({ action: z.literal("gift") }),
+  z.object({ action: z.literal("phase0Pass") }),
+  z.object({ action: z.literal("phase0Back") }),
   // Doble confirmación en el panel + palabra de seguridad aquí.
   z.object({ action: z.literal("resetAll"), confirm: z.literal("REINICIAR") }),
 ]);
@@ -50,6 +54,10 @@ async function run(a: AdminAction) {
       return releaseChest();
     case "gift":
       return giftTomatoes();
+    case "phase0Pass":
+      return phase0Pass();
+    case "phase0Back":
+      return phase0Back();
     case "resetAll":
       return resetAll();
   }

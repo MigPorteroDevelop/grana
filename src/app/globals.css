@@ -27,3 +27,11 @@ textarea,
 select {
   font-size: 16px;
 }
+
+/* Adornos: si tapan algo, DecorGuard los mueve al hueco libre que tengan más cerca. */
+[data-decor] {
+  transition: opacity 0.25s, translate 0.6s ease-in-out, scale 0.6s ease-in-out;
+}
+[data-decor]:not([data-placed]) {
+  opacity: 0 !important;
+}

@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Tomatitos } from "@/components/mascot/Tomatitos";
+import { DecorGuard } from "@/components/ui/DecorGuard";
 import { FloatingDecor, PRE_REVEAL_ICONS } from "@/components/ui/FloatingDecor";
 import { TomatoCounter } from "@/components/ui/TomatoCounter";
 import { PlayerProvider, usePlayer } from "@/lib/client/player-context";
@@ -42,6 +43,7 @@ function Screens() {
     <>
       {/* En el bloqueo, sin motos: que no parezca que nos vamos de ruta en moto. */}
       <FloatingDecor icons={state.stage === "lock" ? PRE_REVEAL_ICONS.filter((i) => i !== "🏍️") : undefined} />
+      <DecorGuard />
       <TomatoCounter value={state.tomatoes} />
       {state.stage === "lock" && <LockScreen state={state} />}
       {state.stage === "letters" && <LettersScreen state={state} />}

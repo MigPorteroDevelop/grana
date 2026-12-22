@@ -1,12 +1,13 @@
 "use client";
 
-import { createClient, type RealtimeChannel, type SupabaseClient } from "@supabase/supabase-js";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { fetchState, NoAccessError, postAction, readToken, type PlayAction, type PlayerState } from "./api";
+import { supabasePublic } from "./supabase";
 
 type Status = "loading" | "no-access" | "ready";
 
-type Act = <R = Record<string, unknown>>(
+export type Act = <R = Record<string, unknown>>(
   action: PlayAction,
   opts?: { defer?: boolean },
 ) => Promise<{ result: R; apply: () => void }>;
@@ -22,15 +23,6 @@ export function usePlayer(): Ctx {
 }
 
 const POLL_MS = 10_000;
-
-let realtime: SupabaseClient | null = null;
-function realtimeClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return null;
-  realtime ??= createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  return realtime;
-}
 
 /**
  * Estado de ella + acciones. Mientras una animación de transición está en marcha
@@ -90,7 +82,7 @@ export function PlayerProvider({
   // Tiempo real: solo un aviso «changed»; el estado se vuelve a pedir a la API.
   const channelName = state?.channel;
   useEffect(() => {
-    const client = channelName ? realtimeClient() : null;
+    const client = channelName ? supabasePublic() : null;
     if (!client || !channelName) return;
     const channel: RealtimeChannel = client
       .channel(channelName)

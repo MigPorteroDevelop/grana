@@ -9,11 +9,12 @@ import { Tile } from "./Tile";
 import type { LettersState } from "./types";
 
 type Config = LettersState["letters"]["catchGame"];
-type Item = { id: number; x: number; emoji: string; good: boolean; duration: number; rotate: number; fall: number };
+type Item = { id: number; x: number; emoji: string; penalty: number; duration: number; rotate: number; fall: number };
 type Phase = "intro" | "playing" | "lost" | "won";
 
 const SPAWN_MS = 480;
-const BAD_RATIO = 0.18;
+const BAD_RATIO = 0.25; // zanahorias y manzanas
+const GRACE_S = 2; // al empezar, lo que tardan en bajar los primeros
 
 /** «Atrapa tomatitos»: tocar los tomatitos que caen antes de que se acabe el tiempo. */
 export function CatchGame({ id, prompt, config, onSolved }: { id: number; prompt: string | null; config: Config; onSolved: () => void }) {
@@ -32,15 +33,15 @@ export function CatchGame({ id, prompt, config, onSolved }: { id: number; prompt
   useEffect(() => {
     if (phase !== "playing") return;
     const spawn = setInterval(() => {
-      const good = Math.random() > BAD_RATIO;
+      const bad = Math.random() < BAD_RATIO ? config.bad[Math.floor(Math.random() * config.bad.length)] : null;
       const id = ++nextId.current;
       setItems((list) => [
         ...list,
         {
           id,
           x: 6 + Math.random() * 78,
-          emoji: good ? config.good : config.bad[Math.floor(Math.random() * config.bad.length)],
-          good,
+          emoji: bad?.emoji ?? config.good,
+          penalty: bad?.penalty ?? 0,
           duration: 2.2 + Math.random() * 1.1,
           rotate: Math.random() * 360 - 180,
           fall: (area.current?.offsetHeight ?? 400) + 20,
@@ -54,16 +55,18 @@ export function CatchGame({ id, prompt, config, onSolved }: { id: number; prompt
     };
   }, [phase, config]);
 
-  // Se acaba el tiempo sin llegar: a intentarlo otra vez.
+  // Mínimo un tomatito por segundo: si se queda por detrás (o se acaba el tiempo), a intentarlo otra vez.
+  const elapsed = config.seconds - left;
   useEffect(() => {
-    if (phase === "playing" && left === 0) {
+    if (phase === "playing" && (left === 0 || (elapsed > GRACE_S && scoreRef.current < elapsed))) {
       const t = setTimeout(() => {
         setPhase("lost");
         setItems([]);
+        act({ action: "minigameFail", id }).catch(() => {}); // a los 3, puede saltarlo
       }, 0);
       return () => clearTimeout(t);
     }
-  }, [phase, left]);
+  }, [phase, left, elapsed, act, id]);
 
   function start() {
     scoreRef.current = 0;
@@ -92,11 +95,11 @@ export function CatchGame({ id, prompt, config, onSolved }: { id: number; prompt
   function hit(item: Item, e: React.PointerEvent) {
     if (phase !== "playing") return;
     setItems((list) => list.filter((i) => i.id !== item.id));
-    const delta = item.good ? 1 : -config.bad_penalty;
+    const delta = item.penalty ? -item.penalty : 1;
     scoreRef.current = Math.max(0, scoreRef.current + delta);
     setScore(scoreRef.current);
     const rect = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
-    const pop = { id: item.id, x: e.clientX - rect.left, y: e.clientY - rect.top, text: item.good ? "+1" : `−${config.bad_penalty}` };
+    const pop = { id: item.id, x: e.clientX - rect.left, y: e.clientY - rect.top, text: item.penalty ? `−${item.penalty}` : "+1" };
     setPops((p) => [...p, pop]);
     setTimeout(() => setPops((p) => p.filter((x) => x.id !== pop.id)), 600);
     if (scoreRef.current >= config.target) win();
@@ -121,7 +124,7 @@ export function CatchGame({ id, prompt, config, onSolved }: { id: number; prompt
 
       <div className="flex items-center justify-between rounded-xl bg-paper px-4 py-2 font-black tabular-nums">
         <span>⏱ {left}s</span>
-        <span className="text-tomato">
+        <span className={elapsed > GRACE_S && score <= elapsed ? "text-tomato-dark" : "text-tomato"}>
           {config.good} {score}/{config.target}
         </span>
       </div>
@@ -131,7 +134,7 @@ export function CatchGame({ id, prompt, config, onSolved }: { id: number; prompt
           <motion.button
             key={item.id}
             type="button"
-            aria-label={item.good ? "tomatito" : "intruso"}
+            aria-label={item.penalty ? "intruso" : "tomatito"}
             className="absolute top-0 grid size-14 -translate-x-1/2 place-items-center text-[2.6rem]"
             style={{ left: `${item.x}%` }}
             initial={{ y: -60, rotate: 0 }}

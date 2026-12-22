@@ -8,12 +8,14 @@ import { bigCelebration, popHearts, popSmall } from "@/lib/client/confetti";
 import { usePlayer } from "@/lib/client/player-context";
 import { Chest } from "../map/Chest";
 import type { TripState } from "../types";
+import { CollageStep } from "./CollageStep";
+import { SaveVouchers } from "./MyVouchers";
 import { VoucherList } from "./VoucherList";
 
 // Pantalla 7 · El cierre (sección 6.3). Cada paso es una pantalla:
-// cofre → marcador → tienda → pregunta → sus respuestas → (collage, paso 6) → mensaje final.
+// cofre → marcador → tienda → pregunta → sus respuestas → collage → mensaje final.
 
-type Step = "chest" | "score" | "shop" | "question" | "answers" | "message";
+type Step = "chest" | "score" | "shop" | "question" | "answers" | "collage" | "message";
 type ClosingData = NonNullable<TripState["closing"]>;
 
 export function Closing({
@@ -26,8 +28,8 @@ export function Closing({
   onShopDone: () => void;
 }) {
   const [step, setStep] = useState<Step>(() =>
-    // Si ya lo abrió otra vez, sin marcador ni tienda (la tienda está en el icono 🎟️).
-    !state.closing ? "chest" : state.closing.question ? "question" : "answers",
+    // Si vuelve: sin marcador ni tienda (están en el icono 🎟️). Si ya lo vio entero, solo los collages.
+    !state.closing ? "chest" : state.closing.seen ? "collage" : state.closing.question ? "question" : "answers",
   );
   const c = state.closing;
   // Al contestar, el servidor deja de mandarla: se guarda para que no parpadee al salir.
@@ -40,7 +42,7 @@ export function Closing({
   }
 
   return (
-    <main className="relative flex min-h-dvh flex-col px-4 pt-20 pb-12">
+    <main className="relative flex min-h-dvh flex-col px-4 pt-[4.5rem] pb-4">
       <button
         type="button"
         onClick={onBack}
@@ -52,7 +54,7 @@ export function Closing({
       <AnimatePresence mode="wait">
         <motion.div
           key={step}
-          className="flex flex-1 flex-col items-center gap-7"
+          className="flex flex-1 flex-col items-center gap-[clamp(0.75rem,3svh,1.75rem)]"
           initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -30 }}
@@ -68,7 +70,8 @@ export function Closing({
             />
           )}
           {step === "question" && <QuestionStep question={question} onDone={() => go("answers")} />}
-          {c && step === "answers" && <AnswersStep c={c} onNext={() => go("message")} />}
+          {c && step === "answers" && <AnswersStep c={c} onNext={() => go("collage")} />}
+          {c && step === "collage" && <CollageStep c={c} onNext={c.seen ? null : () => go("message")} />}
           {c && step === "message" && <MessageStep text={c.finalMessage} onBack={onBack} />}
         </motion.div>
       </AnimatePresence>
@@ -107,12 +110,12 @@ function ChestStep({ intro, onDone }: { intro: { text: string; button: string };
       <motion.div
         animate={open ? { scale: [1, 1.15, 1.05] } : { rotate: [0, -3, 3, -2, 0] }}
         transition={open ? { duration: 0.6 } : { duration: 0.9, repeat: Infinity, repeatDelay: 1.2 }}
-        className="mt-6 w-56"
+        className="w-[clamp(8rem,28svh,14rem)]"
       >
         <Chest open={open} glow={!open} className="w-full overflow-visible" />
       </motion.div>
       {open ? (
-        <motion.div initial={{ opacity: 0, y: -60, scale: 0.4 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 160, damping: 11 }} className="w-52">
+        <motion.div initial={{ opacity: 0, y: -60, scale: 0.4 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 160, damping: 11 }} className="w-[clamp(7rem,24svh,13rem)]">
           <Tomatitos anim="dance" mood="love" extra="medal" className="w-full" />
         </motion.div>
       ) : (
@@ -149,11 +152,11 @@ function ScoreStep({ c, onNext }: { c: ClosingData; onNext: () => void }) {
       <Sticker className="top-16 right-3" tilt={9}>
         Misión cumplida
       </Sticker>
-      <div className="mt-6 flex flex-col items-center gap-3 text-center">
+      <div className="mt-[clamp(0px,3svh,1.5rem)] flex flex-col items-center gap-2 text-center">
         <HandTitle>{c.title}</HandTitle>
         <p className="font-hand text-2xl font-bold text-ink/70">{c.subtitle}</p>
       </div>
-      <Paper tape={2} tilt={-1} className="flex w-full flex-col items-center gap-2 py-7">
+      <Paper tape={2} tilt={-1} className="flex w-full flex-col items-center gap-2 !py-[clamp(0.75rem,3svh,1.75rem)]">
         <p className="flex items-center gap-2 text-7xl font-black text-tomato">
           <motion.span>{shown}</motion.span>
           <span className="text-5xl">🍅</span>
@@ -167,7 +170,7 @@ function ScoreStep({ c, onNext }: { c: ClosingData; onNext: () => void }) {
           {c.scoreLabel}
         </motion.p>
       </Paper>
-      <div className="w-48">
+      <div className="w-[clamp(6rem,20svh,12rem)]">
         <Tomatitos anim="bounce" extra="medal" className="w-full" />
       </div>
       <Button onClick={onNext}>{c.scoreButton}</Button>
@@ -183,6 +186,7 @@ function ShopStep({ c, onNext }: { c: ClosingData; onNext: () => void }) {
       <HandTitle className="text-center">{c.shopTitle}</HandTitle>
       <p className="px-2 text-center text-lg">{c.shopText}</p>
       <VoucherList vouchers={c.vouchers} />
+      <SaveVouchers vouchers={c.vouchers} />
       <Button onClick={onNext}>{c.nextButton}</Button>
     </>
   );
@@ -209,12 +213,12 @@ function QuestionStep({ question, onDone }: { question: string; onDone: () => vo
   }
 
   return (
-    <form onSubmit={save} className="flex w-full flex-col items-center gap-7">
+    <form onSubmit={save} className="flex w-full flex-col items-center gap-[clamp(0.75rem,3svh,1.75rem)]">
       <Paper tape={0} tilt={-1} className="flex w-full flex-col gap-4 pt-7">
         <p className="text-center font-hand text-3xl leading-snug font-bold">{question}</p>
         <AnswerArea value={value} onChange={(e) => setValue(e.target.value)} rows={4} className="font-hand !text-2xl" />
       </Paper>
-      <div className="w-44">
+      <div className="w-[clamp(5rem,18svh,11rem)]">
         <Tomatitos mood="love" extra="medal" className="w-full" />
       </div>
       <Button type="submit" disabled={!value.trim() || busy}>
@@ -263,13 +267,16 @@ function MessageStep({ text, onBack }: { text: string; onBack: () => void }) {
   );
   const done = n >= chars.length;
 
+  const { act } = usePlayer();
   useEffect(() => {
     if (done) {
       popHearts();
+      act({ action: "closingSeen" }).catch(() => {}); // la próxima vez, solo los collages
       return;
     }
     const id = setInterval(() => setN((x) => x + 1), CHAR_MS);
     return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al terminar de escribirse
   }, [done]);
 
   return (

@@ -63,24 +63,31 @@ assert.equal((await p0.submitLock("SÍ")).correct, true);
 step("bloqueo");
 
 // ── Letras ──
-await rejects(() => p0.completeMinigame(2), "not_allowed");
-await rejects(() => p0.submitLetterChallenge(1, "hoyo"), "bad_request");
+const hintOf = (r: object) => (r as { hint?: string | null }).hint;
+await rejects(() => p0.submitLetterChallenge(2, "casco"), "not_allowed");
 await rejects(() => p0.guessDestination("granada"), "not_allowed");
-assert.equal((await p0.completeMinigame(1)).letter, "A");
+for (let i = 0; i < 2; i++) assert.equal(hintOf(await p0.submitLetterChallenge(1, "china")), null);
+assert.equal(hintOf(await p0.submitLetterChallenge(1, "china")), "Drift y uwu");
+s = await buildPlayerState();
+assert.ok(s.stage === "letters" && s.letters.challenges[0].hint === "Drift y uwu");
+assert.equal((await p0.submitLetterChallenge(1, "JAPON")).correct, true);
+assert.equal((await p0.submitLetterChallenge(2, "un casco")).correct, true);
+await rejects(() => p0.completeMinigame(6), "not_allowed");
+await rejects(() => p0.submitLetterChallenge(3, "hoyo"), "bad_request");
+assert.equal((await p0.completeMinigame(3)).letter, "L");
 await rejects(() => p0.guessDestination("granada"), "not_allowed");
 s = await buildPlayerState();
 assert.ok(s.stage === "letters" && s.letters.destinationButton === null);
-assert.equal((await p0.completeMinigame(2)).letter, "R");
-await rejects(() => p0.submitLetterChallenge(4, "casco"), "not_allowed");
-const hintOf = (r: object) => (r as { hint?: string | null }).hint;
-for (let i = 0; i < 2; i++) assert.equal(hintOf(await p0.submitLetterChallenge(3, "china")), null);
-assert.equal(hintOf(await p0.submitLetterChallenge(3, "china")), "Drift y uwu");
+await p0.submitLetterChallenge(4, "ixil");
+// Simón: no se puede saltar hasta perder 3 veces
+await rejects(() => p0.skipMinigame(5), "not_allowed");
+for (let i = 0; i < 3; i++) await p0.failMinigame(5);
 s = await buildPlayerState();
-assert.ok(s.stage === "letters" && s.letters.challenges[2].hint === "Drift y uwu" && s.letters.destinationButton);
-assert.equal((await p0.submitLetterChallenge(3, "JAPON")).correct, true);
-assert.equal((await p0.submitLetterChallenge(4, "un casco")).correct, true);
-await p0.submitLetterChallenge(5, "ixil");
-await p0.submitLetterChallenge(6, "semaforo");
+assert.ok(s.stage === "letters" && s.letters.challenges[4].skip === "Saltar este juego ⏭️");
+assert.equal((await p0.skipMinigame(5)).letter, "B");
+assert.equal((await p0.completeMinigame(6)).letter, "A");
+s = await buildPlayerState();
+assert.ok(s.stage === "letters" && s.letters.destinationButton);
 await p0.submitLetterChallenge(7, "el reloj");
 await rejects(() => p0.submitAnagram(["A"]), "not_allowed");
 assert.equal((await p0.submitLetterChallenge(8, "porque sí")).correct, false);
@@ -148,7 +155,7 @@ assert.equal((await st.submitPre(nMex, "mejico")).text, "Mesa reservada en Mi M�
 await st.submitKeyword(nMex, "Tequila");
 await st.submitChallengeAnswer(nMex, "japon", "Ramen");
 await fakePhoto("mexico", "foto");
-assert.equal((await st.claimReward(nMex)).link, "Mañana empieza temprano y dulce… descansa, tomatita 🌙");
+assert.equal((await st.claimReward(nMex)).link, "Mañana empieza temprano y dulce… 🌙");
 step("Mi México");
 
 // ── Sábado ──
@@ -183,7 +190,7 @@ await admin.release("cena");
 claim = await st.claimReward(nCena);
 assert.equal(claim.points, 20);
 assert.ok(claim.letter?.startsWith("Tomatita:"));
-assert.equal(claim.link, "Mañana todavía quedan sorpresas… descansa, tomatita 🌙");
+assert.equal(claim.link, "Mañana todavía quedan sorpresas… 🌙");
 step("cena: texto previo, foto, carta liberada por Miguel");
 
 // ── Reiniciar parada ──

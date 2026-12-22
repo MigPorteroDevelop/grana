@@ -9,7 +9,9 @@ import { CatchGame } from "./CatchGame";
 import { ChallengeSheet } from "./ChallengeSheet";
 import { DestinationSheet } from "./DestinationSheet";
 import { MemoryGame } from "./MemoryGame";
+import { SimonGame } from "./SimonGame";
 import { Tile } from "./Tile";
+import { usePlayer } from "@/lib/client/player-context";
 import type { LetterChallenge, LettersState } from "./types";
 
 // Pantalla 2 · Juego de las letras y anagrama (secciones 3.2–3.4 y 8.4).
@@ -21,7 +23,8 @@ export function LettersScreen({ state }: { state: LettersState }) {
   // Letras que ya tenía al entrar; las nuevas entran «volando» a su casilla (se montan una vez).
   const [initiallySolved] = useState(() => new Set(letters.slots.flatMap((l, i) => (l ? [i] : []))));
 
-  const open = letters.challenges.find((c) => c.id === openId) ?? null;
+  // Si Miguel la da por superada desde el panel, la prueba se cierra sola.
+  const open = letters.challenges.find((c) => c.id === openId && c.status === "open") ?? null;
 
   function solved() {
     setOpenId(null);
@@ -29,7 +32,7 @@ export function LettersScreen({ state }: { state: LettersState }) {
   }
 
   return (
-    <main className="relative flex min-h-dvh flex-col gap-5 px-4 pt-16 pb-10">
+    <main className="relative flex min-h-dvh flex-col gap-[clamp(0.6rem,2.4svh,1.25rem)] px-4 pt-14 pb-3">
       <Sticker className="top-14 right-3 text-2xl" tilt={14}>
         ✈️
       </Sticker>
@@ -47,14 +50,14 @@ export function LettersScreen({ state }: { state: LettersState }) {
       {letters.anagram ? (
         <Anagram letters={letters.anagram.tiles} ready={letters.anagram.ready} />
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-[clamp(0.5rem,1.6svh,0.75rem)]">
           {letters.challenges.map((c, i) => (
             <ChallengeCard key={c.id} c={c} tilt={i % 2 ? 1.2 : -1.2} onOpen={() => setOpenId(c.id)} />
           ))}
         </div>
       )}
 
-      <div className="relative mx-auto w-44">
+      <div className="relative mx-auto w-[clamp(5rem,16svh,11rem)]">
         <Tomatitos key={celebrate} anim={celebrate ? "clap" : "idle"} mood={celebrate ? "love" : "happy"} className="w-full" />
       </div>
 
@@ -68,11 +71,14 @@ export function LettersScreen({ state }: { state: LettersState }) {
         {open &&
           (open.kind === "memory" ? (
             <MemoryGame id={open.id} symbols={letters.memorySymbols} onSolved={solved} />
+          ) : open.kind === "simon" ? (
+            <SimonGame id={open.id} prompt={open.prompt} config={letters.simonGame} onSolved={solved} />
           ) : open.kind === "catch" ? (
             <CatchGame id={open.id} prompt={open.prompt} config={letters.catchGame} onSolved={solved} />
           ) : (
             <ChallengeSheet challenge={open} onSolved={solved} />
           ))}
+        {open?.skip && <SkipButton id={open.id} label={open.skip} onSolved={solved} />}
       </Sheet>
 
       {letters.destinationButton && (
@@ -81,6 +87,31 @@ export function LettersScreen({ state }: { state: LettersState }) {
         </Sheet>
       )}
     </main>
+  );
+}
+
+/** Tras 3 intentos fallidos en un minijuego, puede saltarlo y llevarse la letra igual. */
+function SkipButton({ id, label, onSolved }: { id: number; label: string; onSolved: () => void }) {
+  const { act } = usePlayer();
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="mt-4 flex justify-center">
+      <Button
+        variant="secondary"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            await act({ action: "minigameSkip", id });
+            onSolved();
+          } catch {
+            setBusy(false);
+          }
+        }}
+      >
+        {label}
+      </Button>
+    </div>
   );
 }
 
@@ -96,8 +127,8 @@ function ChallengeCard({ c, tilt, onOpen }: { c: LetterChallenge; tilt: number; 
       transition={isOpen ? { duration: 1.6, repeat: Infinity } : undefined}
       className="text-left disabled:cursor-default"
     >
-      <Paper tape={c.id} tilt={tilt} className={`flex h-28 flex-col justify-between !p-4 ${isOpen ? "ring-4 ring-tomato/40" : ""}`}>
-        <div className="flex items-center justify-between">
+      <Paper tape={c.id} tilt={tilt} className={`flex h-[clamp(3.1rem,calc((100svh-25rem)/4),7rem)] flex-col justify-between !px-4 !py-[clamp(0.25rem,1.6svh,1rem)] [@media(max-height:760px)]:flex-row [@media(max-height:760px)]:items-center ${isOpen ? "ring-4 ring-tomato/40" : ""}`}>
+        <div className="flex items-center justify-between gap-2">
           <span className="text-3xl">{c.icon}</span>
           <span className="font-hand text-3xl font-bold text-ink/40">{c.id}</span>
         </div>

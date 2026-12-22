@@ -67,7 +67,7 @@ function Pool({ children }: { children: React.ReactNode }) {
   return (
     <div
       ref={setNodeRef}
-      className={`grid min-h-24 grid-cols-4 gap-2 rounded-2xl p-3 ${isOver ? "bg-tomato/10" : "bg-paper/70"}`}
+      className={`mx-auto grid min-h-24 w-full max-w-[clamp(12rem,38svh,26rem)] grid-cols-4 gap-2 rounded-2xl p-3 ${isOver ? "bg-tomato/10" : "bg-paper/70"}`}
     >
       {children}
     </div>
@@ -100,7 +100,11 @@ export function Anagram({ letters, ready }: { letters: string[]; ready: string }
   function place(next: Pos) {
     setPos(next);
     const arranged = Array.from({ length: letters.length }, (_, i) => tiles.find((t) => next[t.id] === i));
-    if (arranged.some((t) => !t)) return;
+    if (arranged.some((t) => !t)) {
+      lastTried.current = "";
+      setMsg(null);
+      return;
+    }
     const word = arranged.map((t) => t!.letter);
     const key = word.join("");
     if (key === lastTried.current) return;
@@ -137,9 +141,16 @@ export function Anagram({ letters, ready }: { letters: string[]; ready: string }
   }
 
   function onDragEnd(e: DragEndEvent) {
-    if (solved.current || !e.over) return;
+    if (solved.current) return;
     const id = String(e.active.id);
     const from = pos[id];
+    // Un toque un poco largo llega aquí como arrastre sin moverse: cuenta como toque.
+    if (Math.hypot(e.delta.x, e.delta.y) < 12) return tap(id);
+    // Soltar una ficha fuera de las casillas la devuelve al montón.
+    if (!e.over) {
+      if (from !== null) place({ ...pos, [id]: null });
+      return;
+    }
     const target = String(e.over.id);
     const next = { ...pos };
     if (target === "pool") next[id] = null;
@@ -164,6 +175,13 @@ export function Anagram({ letters, ready }: { letters: string[]; ready: string }
     place(next);
   }
 
+  // Borrar: quita la última letra puesta, o todas.
+  const last = slots.findLast((t) => t !== null) ?? null;
+  function clear(all: boolean) {
+    if (solved.current || !last) return;
+    place(all ? Object.fromEntries(tiles.map((t) => [t.id, null])) : { ...pos, [last.id]: null });
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <p className="text-center font-hand text-2xl font-bold">{ready}</p>
@@ -177,6 +195,22 @@ export function Anagram({ letters, ready }: { letters: string[]; ready: string }
             ))}
           </div>
         </Shake>
+        <div className="flex justify-center gap-3">
+          {[
+            { label: "⌫ Borrar", all: false },
+            { label: "Borrar todo", all: true },
+          ].map((b) => (
+            <button
+              key={b.label}
+              type="button"
+              disabled={!last || lit > 0}
+              onClick={() => clear(b.all)}
+              className="min-h-11 rounded-2xl border-2 border-ink/15 bg-white px-4 font-bold text-ink/80 transition active:scale-95 disabled:opacity-40"
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
         <Pool>
           {pool.map((t) => (
             <motion.div key={t.id} layout initial={{ scale: 0.5, rotate: -20 }} animate={{ scale: 1, rotate: 0 }}>

@@ -2,10 +2,13 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
+import { Polaroid } from "@/components/ui/Polaroid";
 import { AnswerArea, AnswerInput, Button, Paper } from "@/components/ui/primitives";
 import { popSmall } from "@/lib/client/confetti";
 import { usePlayer } from "@/lib/client/player-context";
 import type { StopView } from "../types";
+import { usePhotoSource } from "../usePhotoSource";
+import { usePhotoUpload } from "../usePhotoUpload";
 
 // Estado 3: texto de bienvenida y retos como tarjetas de misión.
 
@@ -16,7 +19,7 @@ export function UnlockedStage({ stop, onClaim, claiming }: { stop: StopView; onC
   const dinner = stop.variant === "dinner";
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-[clamp(0.9rem,2.6svh,1.5rem)]">
       <ScreenText stop={stop} />
 
       {challenges.map((c, i) => (
@@ -136,34 +139,26 @@ function useSend(n: number, id: string) {
   return { send, sending };
 }
 
-/** 📷 La subida real llega en el paso 6; de momento, en desarrollo, marca el reto con una foto falsa. */
+/** 📷 Foto del reto: cámara o galería; se queda en una polaroid y se puede cambiar. */
 function PhotoMission({ n, c }: { n: number; c: Challenge }) {
-  const { act } = usePlayer();
-  const [sending, setSending] = useState(false);
-  if (c.done)
-    return (
-      <div className="mx-auto w-44 rotate-[-3deg] bg-white p-2 pb-7 shadow-md">
-        <div className="grid aspect-square place-items-center bg-cream text-4xl">📷</div>
-      </div>
-    );
+  const { upload, retry, preview, busy, failed } = usePhotoUpload({ n, challengeId: c.id });
+  const source = usePhotoSource(upload);
+  const show = busy || failed ? preview : null;
+
   return (
-    <Button
-      variant="secondary"
-      className="min-h-12 text-base"
-      disabled={sending}
-      onClick={async () => {
-        setSending(true);
-        try {
-          await act({ action: "devPhoto", n, challengeId: c.id });
-          popSmall({ x: 0.5, y: 0.55 });
-        } catch {
-        } finally {
-          setSending(false);
-        }
-      }}
-    >
-      Subir foto
-    </Button>
+    <div className="flex flex-col items-center gap-4">
+      {(c.done || show) && <Polaroid key={c.photo?.id ?? "nueva"} photo={c.photo} preview={show} dim={busy || failed} className="w-52" />}
+      {failed && <p className="text-center text-sm font-bold text-tomato-dark">No se ha subido. Prueba otra vez.</p>}
+      <Button
+        variant={c.done && !failed ? "link" : "secondary"}
+        className={c.done && !failed ? "" : "min-h-12 w-full text-base"}
+        disabled={busy}
+        onClick={() => (failed ? retry() : source.open())}
+      >
+        {busy ? "Subiendo…" : failed ? "Reintentar" : c.done ? "Cambiar foto" : "Hacer foto"}
+      </Button>
+      {source.ui}
+    </div>
   );
 }
 

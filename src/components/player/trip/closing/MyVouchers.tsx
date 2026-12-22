@@ -14,18 +14,6 @@ export function MyVouchers({ state, onBack }: { state: TripState; onBack: () => 
   const c = state.closing;
   const mine = (c?.vouchers ?? []).filter((v) => v.redeemed);
   const pending = !!c && mine.length < c.vouchers.length;
-  // La imagen se prepara antes: el menú de compartir solo se abre justo al tocar.
-  const [file, setFile] = useState<File | null>(null);
-  const key = JSON.stringify(mine);
-  useEffect(() => {
-    let alive = true;
-    const list = JSON.parse(key) as Voucher[];
-    if (!list.length) return;
-    drawVouchers(list).then((f) => alive && setFile(f), () => {});
-    return () => {
-      alive = false;
-    };
-  }, [key]);
 
   return (
     <main className="relative flex min-h-dvh flex-col items-center gap-7 px-4 pt-20 pb-12">
@@ -40,15 +28,34 @@ export function MyVouchers({ state, onBack }: { state: TripState; onBack: () => 
       <HandTitle className="text-center">{pending ? c.shopTitle : "Mis vales"}</HandTitle>
       {pending && <p className="px-2 text-center text-lg">{c.shopText}</p>}
       <VoucherList vouchers={c?.vouchers ?? []} />
-      {mine.length > 0 && (
-        <Button onClick={() => file && saveImage(file)} disabled={!file}>
-          Guardar mis vales 📥
-        </Button>
-      )}
+      <SaveVouchers vouchers={c?.vouchers ?? []} />
       <div className="w-40">
         <Tomatitos mood="love" className="w-full" />
       </div>
     </main>
+  );
+}
+
+/** «Guardar mis vales 📥»: desde el primer canje (en el icono 🎟️ y en la tienda del cierre). */
+export function SaveVouchers({ vouchers }: { vouchers: Voucher[] }) {
+  const mine = vouchers.filter((v) => v.redeemed);
+  // La imagen se prepara antes: el menú de compartir solo se abre justo al tocar.
+  const [file, setFile] = useState<File | null>(null);
+  const key = JSON.stringify(mine);
+  useEffect(() => {
+    let alive = true;
+    const list = JSON.parse(key) as Voucher[];
+    if (!list.length) return;
+    drawVouchers(list).then((f) => alive && setFile(f), () => {});
+    return () => {
+      alive = false;
+    };
+  }, [key]);
+  if (!mine.length) return null;
+  return (
+    <Button onClick={() => file && saveImage(file)} disabled={!file}>
+      Guardar mis vales 📥
+    </Button>
   );
 }
 

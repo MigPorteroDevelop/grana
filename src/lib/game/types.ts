@@ -82,7 +82,7 @@ export type StopStateRow = {
 export type Phase0Row = {
   id: number;
   letter: string;
-  kind: "question" | "riddle" | "memory" | "catch" | "final";
+  kind: "question" | "riddle" | "memory" | "catch" | "simon" | "final";
   icon: string;
   prompt: string | null;
   answers: string[];
@@ -132,14 +132,14 @@ export type VoucherRow = { id: number; cost: number; text: string; redeemed_at: 
 
 export type Content = {
   lock: { intro: string; question: string; yes: string; no: string; answers: string[]; fail: string; success: string };
-  letters: { order: string[]; points_per_letter: number; hint_after_fails: number };
+  letters: { order: string[]; points_per_letter: number; hint_after_fails: number; skip_button: string };
   memory: { symbols: string[] };
+  simon_game: { length: number; start: string; retry: string; retry_button: string };
   catch_game: {
     target: number;
     seconds: number;
     good: string;
-    bad: string[];
-    bad_penalty: number;
+    bad: { emoji: string; penalty: number }[];
     start: string;
     retry: string;
     retry_button: string;

@@ -13,7 +13,7 @@ export function RewardStage({ stop, onBack }: { stop: StopView; onBack: () => vo
   const text = r?.letter ?? r?.phrase ?? "";
 
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div className="flex flex-col items-center gap-[clamp(0.6rem,2.4svh,1.5rem)]">
       <Envelope>
         {isLetter ? <LetterPaper text={text} /> : <PhraseCard text={text} />}
       </Envelope>
@@ -22,7 +22,7 @@ export function RewardStage({ stop, onBack }: { stop: StopView; onBack: () => vo
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 1.6 }}
-        className="w-36"
+        className="w-[clamp(5rem,16svh,9rem)]"
       >
         <Tomatitos anim="dance" mood="love" className="w-full" />
       </motion.div>
