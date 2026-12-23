@@ -50,7 +50,7 @@ Afecta a todo lo que escribe ella para comprobar una respuesta: la pregunta de b
 
 ### 2.1 bis Mínimo de palabras
 
-En todos los textos que escribe ella (retos ✍️ de las paradas, la pregunta del cierre y el reto 8 de las letras) el botón «Guardar» está bloqueado hasta que escriba **al menos 3 palabras**. Se comprueba también en el servidor. Excepción: el número de estrellas del Bañuelo, que es un número.
+En los textos largos que escribe ella (el deseo para 2027, lo que quiere hacer antes de que acabe 2027, la pregunta del cierre y el reto 8 de las letras) el botón «Guardar» está bloqueado hasta que escriba **al menos 3 palabras**. Se comprueba también en el servidor. Los de respuesta corta no tienen mínimo: el nombre del té, el nuevo nombre del paseo, la tapa a ciegas y el número de estrellas.
 
 ### 2.2 Desbloqueo de paradas
 

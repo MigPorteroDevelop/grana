@@ -208,7 +208,7 @@ insert into stops (
   array['hierbabuena'], null, null,
   null, $$Hoy no hay prisa. Solo té, dulces y nosotros.$$,
   $j$[
-    { "id": "te", "type": "text", "label": "Pide el té con el nombre más raro de la carta y escribe aquí cómo se llama 🍵", "minWords": 3 },
+    { "id": "te", "type": "text", "label": "Pide el té con el nombre más raro de la carta y escribe aquí cómo se llama 🍵" },
     { "id": "foto", "type": "photo", "label": "Una foto brindando con los vasos de té 📷" }
   ]$j$::jsonb, null,
   $$Contigo hasta las tardes sin plan se convierten en mis favoritas.$$, null,
@@ -224,7 +224,7 @@ insert into stops (
   null, $$Dicen que este paseo se llama así por los entierros que pasaban por aquí hacia el cementerio. Esta noche vamos a cambiarle el nombre.$$,
   $j$[
     { "id": "foto", "type": "photo", "label": "Un beso con la Alhambra iluminada detrás… y que quede en foto 😘" },
-    { "id": "nombre", "type": "text", "label": "Escribe el nuevo nombre que le pondrías a este paseo ✍️", "minWords": 3 }
+    { "id": "nombre", "type": "text", "label": "Escribe el nuevo nombre que le pondrías a este paseo ✍️" }
   ]$j$::jsonb, null,
   $$No hay vista en Granada que me guste más que la de tu cara cuando te sorprendo.$$, null,
   $j$[
@@ -309,7 +309,7 @@ insert into stops (
   array['caña'], null, null,
   null, $$Aquí la tapa viene de regalo… y la compañía también.$$,
   $j$[
-    { "id": "tapa", "type": "text", "label": "Antes de que traigan la primera tapa, escribe qué crees que nos van a poner 🤔", "minWords": 3 },
+    { "id": "tapa", "type": "text", "label": "Antes de que traigan la primera tapa, escribe qué crees que nos van a poner 🤔" },
     { "id": "acierto", "type": "choice", "label": "¿Acertaste?", "requires": "tapa",
       "options": [
         { "value": "si", "label": "Sí" },
