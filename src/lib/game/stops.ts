@@ -1,7 +1,7 @@
 import "server-only";
 import { GameError } from "./errors";
 import { pickLink } from "./links";
-import { matches } from "./normalize";
+import { matches, wordCount } from "./normalize";
 import { award, revoke } from "./points";
 import {
   db,
@@ -117,6 +117,7 @@ export async function submitChallengeAnswer(n: number, challengeId: string, rawV
   let value = rawValue.trim();
   if (c.type === "text") {
     if (!value) throw new GameError("bad_request", "Respuesta vacía");
+    if (c.minWords && wordCount(value) < c.minWords) throw new GameError("bad_request", "Respuesta demasiado corta");
     value = value.slice(0, 2000);
   } else if (c.type === "choice") {
     if (!c.options?.some((o) => o.value === value))

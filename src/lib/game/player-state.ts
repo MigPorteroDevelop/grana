@@ -174,6 +174,7 @@ export async function buildPlayerState() {
         options: c.options,
         requires: c.requires,
         inputMode: c.inputMode,
+        minWords: c.minWords,
         required: isRequired(c),
         done: challengeDone(stop.id, c, answers, photos),
         value: a?.value ?? null,

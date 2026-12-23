@@ -48,6 +48,10 @@ test("pickLink: tabla del apartamento", () => {
   assert.equal(pickLink(piso, new Set(["teteria", "paseo"]), neutral), "pais");
 });
 
+test("pickLink: sin texto si lo siguiente es opcional", () => {
+  assert.equal(pickLink({ links: [{ notHidden: ["x"], text: "" }] }, new Set(), neutral), null);
+});
+
 test("pickLink: sin enlace y neutro si nada cuadra", () => {
   assert.equal(pickLink({ links: [] }, new Set(), neutral), null);
   assert.equal(pickLink({ links: [{ notHidden: ["x"], text: "a" }] }, new Set(["x"]), neutral), neutral);
@@ -75,5 +79,23 @@ test("priceVouchers: reparte todo y siempre se pueden canjear los tres, en cualq
       assert.equal(left, 0);
       assert.deepEqual(vs.map((v) => v.cost), first, "el precio no cambia al ir canjeando");
     }
+  }
+});
+
+test("priceVouchers: con pesos, no todos iguales, y siempre acaba en 0 aunque reciba regalos", () => {
+  for (const total of [0, 7, 40, 125, 175, 185]) {
+    let vs = Array.from({ length: 10 }, (_, i) => ({ id: i + 1, cost: 0, text: "", redeemed_at: null as string | null }));
+    let left = total;
+    const first = priceVouchers(vs, left).map((v) => v.cost);
+    assert.equal(first.reduce((a, b) => a + b, 0), total);
+    if (total >= 40) assert.ok(new Set(first).size > 1, "no todos iguales");
+    for (const [k, id] of [3, 8, 1, 10, 4, 6, 2, 9, 5, 7].entries()) {
+      if (k === 4) left += 10; // regalo a mitad de la tienda
+      const cost = priceVouchers(vs, left).find((v) => v.id === id)!.cost;
+      assert.ok(cost <= left);
+      left -= cost;
+      vs = vs.map((v) => (v.id === id ? { ...v, cost, redeemed_at: "x" } : v));
+    }
+    assert.equal(left, 0);
   }
 });

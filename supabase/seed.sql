@@ -189,8 +189,8 @@ insert into stops (
   ]$j$::jsonb, null,
   $$Llevo semanas mordiéndome la lengua para no contarte nada. Verte aquí, con estas vistas, ya ha merecido la pena. Te quiero, tomatita.$$, null,
   $j$[
-    { "notHidden": ["teteria"], "text": "Descansa un rato… lo próximo huele a menta." },
-    { "hidden": ["teteria"], "notHidden": ["paseo"], "text": "Cuando se vaya el sol, todavía nos queda un paseo por dar…" },
+    { "notHidden": ["teteria"], "text": "" },
+    { "hidden": ["teteria"], "notHidden": ["paseo"], "text": "" },
     { "hidden": ["teteria", "paseo"], "text": "Esta noche cambiamos de país sin salir de Granada… ¿a cuál?" }
   ]$j$::jsonb,
   null, null),
@@ -208,12 +208,12 @@ insert into stops (
   array['hierbabuena'], null, null,
   null, $$Hoy no hay prisa. Solo té, dulces y nosotros.$$,
   $j$[
-    { "id": "te", "type": "text", "label": "Pide el té con el nombre más raro de la carta y escribe aquí cómo se llama 🍵" },
+    { "id": "te", "type": "text", "label": "Pide el té con el nombre más raro de la carta y escribe aquí cómo se llama 🍵", "minWords": 3 },
     { "id": "foto", "type": "photo", "label": "Una foto brindando con los vasos de té 📷" }
   ]$j$::jsonb, null,
   $$Contigo hasta las tardes sin plan se convierten en mis favoritas.$$, null,
   $j$[
-    { "notHidden": ["paseo"], "text": "Cuando se vaya el sol, todavía nos queda un paseo por dar…" },
+    { "notHidden": ["paseo"], "text": "" },
     { "hidden": ["paseo"], "text": "Esta noche cambiamos de país sin salir de Granada… ¿a cuál?" }
   ]$j$::jsonb,
   null, null),
@@ -224,7 +224,7 @@ insert into stops (
   null, $$Dicen que este paseo se llama así por los entierros que pasaban por aquí hacia el cementerio. Esta noche vamos a cambiarle el nombre.$$,
   $j$[
     { "id": "foto", "type": "photo", "label": "Un beso con la Alhambra iluminada detrás… y que quede en foto 😘" },
-    { "id": "nombre", "type": "text", "label": "Escribe el nuevo nombre que le pondrías a este paseo ✍️" }
+    { "id": "nombre", "type": "text", "label": "Escribe el nuevo nombre que le pondrías a este paseo ✍️", "minWords": 3 }
   ]$j$::jsonb, null,
   $$No hay vista en Granada que me guste más que la de tu cara cuando te sorprendo.$$, null,
   $j$[
@@ -244,13 +244,11 @@ insert into stops (
   array['tequila'], null, null,
   null, $$Primera cena del finde. Brindemos por todo lo que nos queda por vivir.$$,
   $j$[
-    { "id": "foto", "type": "photo", "label": "Brindemos… y que quede en foto 🥂" },
-    { "id": "japon", "type": "text", "label": "¿Qué pedirías si estuviéramos en Japón ahora mismo?" }
+    { "id": "foto", "type": "photo", "label": "Brindemos 🥂" }
   ]$j$::jsonb, null,
   $$Da igual el país, mi sitio favorito del mundo es la mesa en la que estés tú.$$, null,
   $j$[
-    { "notHidden": ["churros"], "text": "Mañana empieza temprano y dulce… 🌙" },
-    { "hidden": ["churros"], "text": "Mañana más sorpresas… 🌙" }
+    { "text": "Mañana más sorpresas… 🌙" }
   ]$j$::jsonb,
   $$Mi México · C/ Elvira, 85 · 21:00$$, null),
 
@@ -277,7 +275,7 @@ insert into stops (
   ]$j$::jsonb, null,
   $$Despertarme a tu lado ya era el plan perfecto. Lo demás es un extra.$$, null,
   $j$[
-    { "notHidden": ["martires"], "text": "Ahora toca subir… a un jardín escondido con pavos reales y vistas." },
+    { "notHidden": ["martires"], "text": "" },
     { "hidden": ["martires"], "text": "Te aviso cuando toque la siguiente 😉" }
   ]$j$::jsonb,
   null, null),
@@ -297,11 +295,11 @@ insert into stops (
   $j$[
     { "id": "pavo", "type": "photo", "label": "Caza del pavo real: una foto con un pavo real detrás 🦚" },
     { "id": "cola", "type": "check", "label": "¡Ha abierto la cola!", "required": false, "bonusValue": "true" },
-    { "id": "deseo", "type": "text", "label": "Busquemos el lago y escribamos juntos un deseo para este 2027 ✨", "epilogue": "deseo" }
+    { "id": "deseo", "type": "text", "label": "Busquemos el lago y escribamos juntos un deseo para este 2027 ✨", "epilogue": "deseo", "minWords": 3 }
   ]$j$::jsonb, null,
   $$Mi deseo para este año ya lo tengo delante: seguir sumando días como este contigo.$$, null,
   $j$[
-    { "notHidden": ["tapeo"], "text": "Tanto subir y bajar da hambre… ¿unas cañas? 🍻" },
+    { "notHidden": ["tapeo"], "text": "" },
     { "hidden": ["tapeo"], "text": "Te aviso cuando toque la siguiente 😉" }
   ]$j$::jsonb,
   null, null),
@@ -311,7 +309,7 @@ insert into stops (
   array['caña'], null, null,
   null, $$Aquí la tapa viene de regalo… y la compañía también.$$,
   $j$[
-    { "id": "tapa", "type": "text", "label": "Antes de que traigan la primera tapa, escribe qué crees que nos van a poner 🤔" },
+    { "id": "tapa", "type": "text", "label": "Antes de que traigan la primera tapa, escribe qué crees que nos van a poner 🤔", "minWords": 3 },
     { "id": "acierto", "type": "choice", "label": "¿Acertaste?", "requires": "tapa",
       "options": [
         { "value": "si", "label": "Sí" },
@@ -332,7 +330,7 @@ insert into stops (
   null, $$Desde aquí se ve toda Granada… pero yo voy a estar mirando a otro sitio.$$,
   $j$[
     { "id": "foto", "type": "photo", "label": "Una foto de los dos a contraluz con el atardecer 🌅" },
-    { "id": "antes", "type": "text", "label": "Escribe una cosa que quieras hacer conmigo antes de que acabe 2027 💫", "epilogue": "antes" }
+    { "id": "antes", "type": "text", "label": "Escribe una cosa que quieras hacer conmigo antes de que acabe 2027 💫", "epilogue": "antes", "minWords": 3 }
   ]$j$::jsonb, null,
   $$Cada atardecer que veo contigo me parece el más bonito, y luego llega el siguiente y lo supera.$$, null,
   $j$[

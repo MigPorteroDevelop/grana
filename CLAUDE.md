@@ -48,6 +48,10 @@ Afecta a todo lo que escribe ella para comprobar una respuesta: la pregunta de b
 - Implementación orientativa: `trim → toLowerCase → normalize('NFD') → quitar diacríticos → quitar puntuación → colapsar espacios`.
 - Si una respuesta válida tiene varias palabras, se acepta también todo junto (*pavo real* = *pavoreal*).
 
+### 2.1 bis Mínimo de palabras
+
+En todos los textos que escribe ella (retos ✍️ de las paradas, la pregunta del cierre y el reto 8 de las letras) el botón «Guardar» está bloqueado hasta que escriba **al menos 3 palabras**. Se comprueba también en el servidor. Excepción: el número de estrellas del Bañuelo, que es un número.
+
 ### 2.2 Desbloqueo de paradas
 
 - **Ninguna parada se desbloquea por hora.** Solo con la **palabra clave**, que Miguel le dice cuando llegan al sitio. Sin palabra clave no se abre nada.
@@ -70,14 +74,14 @@ Afecta a todo lo que escribe ella para comprobar una respuesta: la pregunta de b
 | Regalo de Miguel desde el panel («Regalar +10 🍅») | +10 🍅 cada vez |
 
 - Máximo con todas las paradas activas y todos los bonus, sin contar regalos: 40 + 120 + 15 = **175 🍅**.
-- **Los vales no tienen precio fijo:** el total que haya reunido, sea el que sea, se reparte a partes iguales entre todos los vales (si no es exacto, el pico va a los últimos). Así siempre puede canjearlos todos y acaba en 0 🍅.
+- **Los vales no tienen precio fijo:** el total que haya reunido, sea el que sea, se reparte entre todos los vales **según lo que vale cada uno, no a partes iguales** (pesos: apapachos y juegos 1; masaje, peli y cena, desayuno 2; ruta en moto, cena hecha por mí, plan sorpresa 3; escapada y comodín 4). Sin decimales y sumando justo el total (los sueltos van a los de más peso). Así siempre puede canjearlos todos y acaba en 0 🍅. Con 175 🍅: 7, 14, 21 o 28 según el vale.
 - Si en la Fase 0 acierta el destino antes de tener todas las letras, se le suman igualmente los puntos de las letras que le faltaban (40 en total).
 - El contador total se ve siempre arriba a la derecha y sube con animación cada vez que gana puntos.
 - Los puntos se calculan y guardan **en el servidor**.
 
 ### 2.4 Textos de enlace entre paradas
 
-Al completar una parada, debajo del premio y en gris y cursiva, aparece un **texto de enlace** que anuncia lo siguiente. **Regla:** cada enlace solo sale si encaja con lo que viene; si no, sale el neutro:
+Al completar una parada, debajo del premio y en gris y cursiva, aparece un **texto de enlace** que anuncia lo siguiente. **Regla:** cada enlace solo sale si encaja con lo que viene; si no, sale el neutro. **Si lo que viene es una parada opcional, no sale ningún texto** (puede que al final no se haga y la confundiría; decidido por Miguel):
 
 > «Te aviso cuando toque la siguiente 😉»
 
@@ -85,17 +89,16 @@ Tabla completa (se evalúa en el momento de completar la parada, según qué par
 
 | Al acabar… | Condición | Sale |
 |---|---|---|
-| Apartamento | Tetería no oculta | «Descansa un rato… lo próximo huele a menta.» |
-| Apartamento | Tetería oculta y paseo no oculto | «Cuando se vaya el sol, todavía nos queda un paseo por dar…» |
+| Apartamento | Tetería no oculta | (nada) |
+| Apartamento | Tetería oculta y paseo no oculto | (nada) |
 | Apartamento | Tetería y paseo ocultos | «Esta noche cambiamos de país sin salir de Granada… ¿a cuál?» |
-| Tetería | Paseo no oculto | «Cuando se vaya el sol, todavía nos queda un paseo por dar…» |
+| Tetería | Paseo no oculto | (nada) |
 | Tetería | Paseo oculto | «Esta noche cambiamos de país sin salir de Granada… ¿a cuál?» |
 | Paseo de los Tristes | Siempre | «Esta noche cambiamos de país sin salir de Granada… ¿a cuál?» |
-| Mi México (cierre del viernes) | Churros no ocultos | «Mañana empieza temprano y dulce… 🌙» |
-| Mi México (cierre del viernes) | Churros ocultos | «Mañana más sorpresas… 🌙» |
-| Churros | Mártires no oculta | «Ahora toca subir… a un jardín escondido con pavos reales y vistas.» |
+| Mi México (cierre del viernes) | Siempre | «Mañana más sorpresas… 🌙» |
+| Churros | Mártires no oculta | (nada) |
 | Churros | Mártires oculta | «Te aviso cuando toque la siguiente 😉» |
-| Carmen de los Mártires | Tapeo no oculto | «Tanto subir y bajar da hambre… ¿unas cañas? 🍻» |
+| Carmen de los Mártires | Tapeo no oculto | (nada) |
 | Carmen de los Mártires | Tapeo oculto | «Te aviso cuando toque la siguiente 😉» |
 | Tapeo | Siempre | «Ahora, lo que nos apetezca… te aviso cuando toque la siguiente 😉» |
 | Atardecer | Siempre | «Ahora toca ponerse guapos… aunque tú ya lo estás. Esta noche hay algo especial 🌙» |
@@ -297,9 +300,7 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
   - La palabra clave no aparece hasta que acierte la pregunta. Si llegan al restaurante sin que la haya acertado, Miguel la abre con «Desbloquear ahora».
 - **Palabra clave al llegar:** *Tequila*
 - **Pantalla:** «Primera cena del finde. Brindemos por todo lo que nos queda por vivir.»
-- **Retos:**
-  1. 📷 Brindis con foto.
-  2. ✍️ «¿Qué pedirías si estuviéramos en Japón ahora mismo?» (vale cualquier respuesta).
+- **Reto:** 📷 Brindis con foto. Solo la foto, sin nada que escribir, para que en la cena no esté con el móvil.
 - **Frase de Miguel:** «Da igual el país, mi sitio favorito del mundo es la mesa en la que estés tú.»
 - **Puntos:** +10 🍅
 - **Cierre del día:** según la tabla de la sección 2.4.
@@ -341,7 +342,7 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 - **Pantalla:** «Bienvenida a uno de los rincones más bonitos de Granada. Hoy es nuestro jardín secreto.»
 - **Retos:**
   1. 📷 Caza del pavo real: una foto con un pavo real detrás. Si consigue que abra la cola, **+5 🍅 extra**: ella lo marca con un check, «¡Ha abierto la cola!».
-  2. ✍️ Buscar el lago y escribir juntos en la web un deseo para este 2027. Se guarda y sale en el cierre.
+  2. ✍️ Buscar el lago y escribir juntos en la web un deseo para este 2027. Se guarda y sale en el cierre. «Guardar» bloqueado hasta escribir al menos 3 palabras.
 - **Frase de Miguel:** «Mi deseo para este año ya lo tengo delante: seguir sumando días como este contigo.»
 - **Puntos:** +10 🍅 (+5 de bonus)
 
@@ -365,7 +366,7 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 - **Pantalla:** «Desde aquí se ve toda Granada… pero yo voy a estar mirando a otro sitio.»
 - **Retos:**
   1. 📷 Una foto de los dos a contraluz con el atardecer.
-  2. ✍️ Escribir una cosa que quiera hacer contigo antes de que acabe 2027. Se guarda y le vuelve a salir en el cierre.
+  2. ✍️ Escribir una cosa que quiera hacer contigo antes de que acabe 2027. Se guarda y le vuelve a salir en el cierre. «Guardar» bloqueado hasta escribir al menos 3 palabras.
 - **Frase de Miguel:** «Cada atardecer que veo contigo me parece el más bonito, y luego llega el siguiente y lo supera.»
 - **Puntos:** +10 🍅
 
@@ -455,12 +456,12 @@ Se abre al terminar la Alhambra, cuando Miguel pulsa «Abrir el cofre 🎁» en 
 3. **Tienda:**
    - Título: «La tienda de los tomatitos»
    - Texto: «Canjea tus tomatitos por lo que quieras… te los debo 😏»
-   - Vales (10): un masaje · tú eliges peli y cena una noche · una ruta en moto donde tú digas · una sesión de apapachos · un desayuno en la cama · una cena hecha por mí, la que tú elijas · un plan sorpresa organizado por mí · una escapada de un día donde tú digas · una noche de juegos de mesa o videojuegos · un comodín, un sí a lo que tú pidas. Cada uno cuesta una décima parte de lo que haya reunido (sección 2.3)
+   - Vales (10): un masaje · tú eliges peli y cena una noche · una ruta en moto donde tú digas · una sesión de apapachos · un desayuno en la cama · una cena hecha por mí, la que tú elijas · un plan sorpresa organizado por mí · una escapada de un día donde tú digas · una noche de juegos de mesa o videojuegos · un comodín, un sí a lo que tú pidas. Cada uno cuesta su parte de lo que haya reunido, unos más que otros (sección 2.3)
    - Botón «Canjear» en cada vale; canjear **gasta** sus tomatitos y siempre le llegan para todos. Al canjear, el contador baja con animación, el vale se marca con un sello rojo «Canjeado» y aparece en el panel de Miguel. Además, al canjear, en el móvil de ella se abre el menú de compartir con la imagen del vale y el texto «Tomatita ha solicitado un vale, [vale] 🎟️», para que lo mande ella desde su WhatsApp al chat de Miguel (si el móvil no deja compartir, la imagen se guarda: en Android se descarga; en iPhone, menú de compartir para «Guardar imagen»).
    - Botón: «Seguir ➜»
    - **Icono 🎟️:** una vez vista la tienda por primera vez, sale siempre arriba, al lado del contador de tomatitos, aunque no haya canjeado nada. Abre la tienda para canjear los que queden (con todos canjeados se titula «Mis vales»). (Sin botón «Guardar mis vales», cada vale se guarda al canjearlo.)
 4. **La pregunta** (en su propia pantalla; no es un reto de la Alhambra, para que la parada no se quede a medias):
-   - Texto: «Escribe qué es lo que más te ha gustado del finde ✍️», con campo de libreta y botón «Guardar». Solo sale la primera vez.
+   - Texto: «Escribe qué es lo que más te ha gustado del finde ✍️», con campo de libreta y botón «Guardar». «Guardar» bloqueado hasta escribir al menos 3 palabras. Solo sale la primera vez.
 5. **Sus respuestas:**
    - Título: «Lo que me has dicho este finde»
    - Pósits: «Nuestro deseo para 2027» (Carmen de los Mártires, 5.2), «Lo que quiero hacer contigo antes de que acabe el año» (atardecer, 5.4) y «Lo que más me ha gustado del finde» (la pregunta anterior). Si una parada se ocultó, su pósit no aparece.
@@ -654,7 +655,7 @@ Más sobrio y funcional, pero con la misma paleta para que no desentone. Pensado
    - En la Alhambra: la nota fija «Alhambra 12:00. La entrada a los Palacios Nazaríes es a hora exacta. Llevad los dos el DNI. Al acabar, buscad un rincón tranquilo y abre el cofre.», el texto del mensaje final y, cuando la parada está superada, el botón **«Abrir el cofre 🎁»**
    - En la cena del sábado: el nombre real del restaurante (Carmen El Agua, 20:15), que ella nunca ve, el botón **«Abrir carta 💌»** y esta nota fija: «Menú degustación sorpresa + rosa. Pide que saquen la rosa con el postre y pulsa "Abrir carta" en ese momento.»
    - En la Fase 0: en qué prueba va, sus fallos y las respuestas válidas de cada prueba, y dos botones por si se atasca: «✅ Dar por superada» (lo que toque: el bloqueo, la prueba abierta con su letra y sus 5 🍅, o el anagrama) y «↩️ Volver atrás» (quita la última letra y sus puntos).
-4. **Sus respuestas:** todo lo que ha escrito (el reto 8 de las letras, el té más raro, el nombre nuevo del paseo, lo que pediría en Japón, la tapa a ciegas, el deseo 2027, lo de antes de que acabe el año, el número de estrellas…), según vaya llegando.
+4. **Sus respuestas:** todo lo que ha escrito (el reto 8 de las letras, el té más raro, el nombre nuevo del paseo, la tapa a ciegas, el deseo 2027, lo de antes de que acabe el año, el número de estrellas…), según vaya llegando.
 5. **Vales canjeados:** los de la tienda que le toca cumplir.
 6. **Fotos:** botón «Descargar todas las fotos» (sección 10.3) y sus fotos libres en miniatura, cada una con «Borrar».
 - **Al abrir el panel**, baja solo hasta donde va ella: la parada en curso, o la Fase 0 si no la ha terminado, o la siguiente pendiente.

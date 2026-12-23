@@ -133,7 +133,7 @@ await rejects(() => st.claimReward(nPiso), "not_allowed");
 await fakePhoto("piso", "foto");
 let claim = await st.claimReward(nPiso);
 assert.equal(claim.points, 10);
-assert.equal(claim.link, "Descansa un rato… lo próximo huele a menta.");
+assert.equal(claim.link, null);
 assert.equal((await st.claimReward(nPiso)).points, 0, "doble reclamación");
 step("piso: palabra clave, premio y enlace");
 
@@ -153,9 +153,8 @@ const nMex = await ord("mexico");
 assert.equal((await st.submitPre(nMex, "Japón")).text, "andale andaleeeee yiiihaaaa");
 assert.equal((await st.submitPre(nMex, "mejico")).text, "Mesa reservada en Mi México, calle Elvira · 21:00 🌮");
 await st.submitKeyword(nMex, "Tequila");
-await st.submitChallengeAnswer(nMex, "japon", "Ramen");
 await fakePhoto("mexico", "foto");
-assert.equal((await st.claimReward(nMex)).link, "Mañana empieza temprano y dulce… 🌙");
+assert.equal((await st.claimReward(nMex)).link, "Mañana más sorpresas… 🌙");
 step("Mi México");
 
 // ── Sábado ──
@@ -244,7 +243,7 @@ await rejects(() => closing.answerQuestion("pronto"), "not_allowed");
 await closing.openChest();
 s = await buildPlayerState();
 assert.ok(s.stage === "trip" && s.closing?.question && s.closing.postits.length === 0);
-await closing.answerQuestion("Estar contigo");
+await closing.answerQuestion("Estar contigo todo el finde");
 await closing.redeemVoucher(3);
 await closing.redeemVoucher(3); // doble toque: no cobra dos veces
 assert.equal(await totalTomatoes(), 117); // 130 entre 10 vales → 13 cada uno

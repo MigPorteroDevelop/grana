@@ -11,14 +11,16 @@ function ruleMatches(
   );
 }
 
-/** Texto de enlace al completar la parada. null si la parada no tiene enlace. */
+/** Texto de enlace al completar la parada. null si la parada no tiene enlace o si lo que viene es
+ *  una parada opcional (texto vacío en la regla): puede que al final no se haga y la confundiría. */
 export function pickLink(
   stop: Pick<StopRow, "links">,
   hidden: ReadonlySet<string>,
   neutral: string,
 ): string | null {
   if (!stop.links.length) return null;
-  return stop.links.find((r) => ruleMatches(r, hidden))?.text ?? neutral;
+  const text = stop.links.find((r) => ruleMatches(r, hidden))?.text ?? neutral;
+  return text || null;
 }
 
 /** Texto que sale antes de la pista al activar (cena si el atardecer está oculto). */

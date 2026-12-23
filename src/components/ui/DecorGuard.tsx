@@ -152,7 +152,7 @@ function check() {
           : free(now, 1) && inside(at(now, 0))
             ? now
             : search()
-        : free(HOME, 0) && inside(at(HOME, 0))
+        : free(HOME, 2) && inside(at(HOME, 0))
           ? HOME
           : search();
 

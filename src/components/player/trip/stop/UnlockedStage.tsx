@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { Polaroid } from "@/components/ui/Polaroid";
+import { wordCount } from "@/lib/game/normalize";
 import { AnswerArea, AnswerInput, Button, Paper } from "@/components/ui/primitives";
 import { popSmall } from "@/lib/client/confetti";
 import { usePlayer } from "@/lib/client/player-context";
@@ -169,13 +170,14 @@ function TextMission({ n, c }: { n: number; c: Challenge }) {
   const [value, setValue] = useState(c.value ?? "");
   const changed = value.trim() !== (c.value ?? "").trim();
   const numeric = c.inputMode === "numeric";
+  const enough = c.minWords ? wordCount(value) >= c.minWords : !!value.trim();
 
   return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        if (value.trim() && changed && !sending) send(value);
+        if (enough && changed && !sending) send(value);
       }}
     >
       {numeric ? (
@@ -184,7 +186,7 @@ function TextMission({ n, c }: { n: number; c: Challenge }) {
         <AnswerArea value={value} onChange={(e) => setValue(e.target.value)} className="font-hand !text-2xl" />
       )}
       {(changed || !c.done) && (
-        <Button type="submit" variant="secondary" disabled={!value.trim() || !changed || sending}>
+        <Button type="submit" variant="secondary" disabled={!enough || !changed || sending}>
           Guardar
         </Button>
       )}

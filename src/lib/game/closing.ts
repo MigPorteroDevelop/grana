@@ -1,6 +1,7 @@
 import "server-only";
 import { GameError } from "./errors";
 import { award, totalTomatoes } from "./points";
+import { MIN_FREE_TEXT_WORDS, wordCount } from "./normalize";
 import { notifyPlayer } from "./realtime";
 import { db, getAnswers, getStopStates, getVouchers, must, nowIso, saveAnswer } from "./repo";
 import { STOP_IDS, type AnswerRow } from "./types";
@@ -55,7 +56,7 @@ export async function answerQuestion(raw: string) {
   if (chestState(await getAnswers(STOP_IDS.last)) !== "open")
     throw new GameError("not_allowed", "El cofre está cerrado");
   const value = raw.trim();
-  if (!value) throw new GameError("bad_request", "Respuesta vacía");
+  if (wordCount(value) < MIN_FREE_TEXT_WORDS) throw new GameError("bad_request", "Respuesta demasiado corta");
   await saveAnswer(STOP_IDS.last, QUESTION_ID, value);
   return { ok: true as const };
 }

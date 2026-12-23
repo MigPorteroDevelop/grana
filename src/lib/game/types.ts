@@ -19,6 +19,7 @@ export type ChallengeDef = {
   epilogue?: "deseo" | "antes"; // pósit del cierre
   requires?: string; // reto que tiene que estar hecho antes
   inputMode?: "numeric" | "text";
+  minWords?: number; // «Guardar» bloqueado hasta escribir al menos estas palabras
 };
 
 export type PreDef = {

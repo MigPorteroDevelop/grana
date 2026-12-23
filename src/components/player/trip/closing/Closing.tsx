@@ -4,6 +4,7 @@ import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "
 import { useEffect, useState } from "react";
 import { Tomatitos } from "@/components/mascot/Tomatitos";
 import { AnswerArea, Button, HandTitle, Paper, Sticker } from "@/components/ui/primitives";
+import { MIN_FREE_TEXT_WORDS, wordCount } from "@/lib/game/normalize";
 import { bigCelebration, popHearts, popSmall } from "@/lib/client/confetti";
 import { usePlayer } from "@/lib/client/player-context";
 import { useFitScreen } from "@/lib/client/use-fit-screen";
@@ -201,10 +202,11 @@ function QuestionStep({ question, onDone }: { question: string; onDone: () => vo
   const { act } = usePlayer();
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
+  const enough = wordCount(value) >= MIN_FREE_TEXT_WORDS;
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!value.trim() || busy) return;
+    if (!enough || busy) return;
     setBusy(true);
     try {
       await act({ action: "closingAnswer", value });
@@ -224,7 +226,7 @@ function QuestionStep({ question, onDone }: { question: string; onDone: () => vo
       <div className="w-[clamp(5rem,18svh,11rem)]">
         <Tomatitos mood="love" extra="medal" className="w-full" />
       </div>
-      <Button type="submit" disabled={!value.trim() || busy}>
+      <Button type="submit" disabled={!enough || busy}>
         Guardar
       </Button>
     </form>
