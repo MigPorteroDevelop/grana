@@ -31,6 +31,7 @@ export function DestinationSheet({ title }: { title: string }) {
         apply();
         setMsg({ ok: false, text: result.text });
         shake.current?.shake();
+        setAnswer("");
         return;
       }
       if (result.text) {

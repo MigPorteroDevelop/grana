@@ -115,6 +115,7 @@ function PreForm({ n }: { n: number }) {
       else {
         setFail({ id: Date.now(), text: result.text ?? "" });
         shake.current?.shake();
+        setAnswer("");
       }
     } catch {
       shake.current?.shake();
@@ -167,6 +168,7 @@ function KeywordLock({ stop }: { stop: StopView }) {
       if (!result.correct) {
         apply();
         shake.current?.shake();
+        setAnswer("");
         return;
       }
       // El candado se abre con chispas y luego aparece la parada.

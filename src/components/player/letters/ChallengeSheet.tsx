@@ -33,6 +33,7 @@ export function ChallengeSheet({ challenge, onSolved }: { challenge: LetterChall
       if (!result.correct) {
         apply(); // trae la pista si ya van 3 fallos
         shake.current?.shake();
+        setAnswer(""); // campo libre para el siguiente intento
         return;
       }
       setWon(result.letter ?? null);
