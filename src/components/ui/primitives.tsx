@@ -45,7 +45,7 @@ export function Button({
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "link" }) {
   const styles = {
     primary:
-      "min-h-12 rounded-2xl bg-tomato px-6 text-lg font-extrabold text-white shadow-[0_4px_0_var(--color-tomato-dark)] active:translate-y-[3px] active:shadow-[0_1px_0_var(--color-tomato-dark)]",
+      "min-h-12 rounded-2xl bg-tomato px-6 text-lg font-extrabold text-white shadow-[0_4px_0_var(--color-tomato-dark)] active:translate-y-[3px] active:shadow-[0_1px_0_var(--color-tomato-dark)] disabled:bg-[#cfc6b8] disabled:text-white/90 disabled:shadow-none disabled:opacity-100 disabled:active:translate-y-0",
     secondary:
       "min-h-11 rounded-2xl border-2 border-ink/15 bg-paper px-4 text-sm font-bold text-ink/80 active:scale-[0.98]",
     link: "min-h-11 px-2 text-sm font-semibold text-ink/60 underline underline-offset-4",

@@ -186,7 +186,7 @@ function TextMission({ n, c }: { n: number; c: Challenge }) {
         <AnswerArea value={value} onChange={(e) => setValue(e.target.value)} className="font-hand !text-2xl" />
       )}
       {(changed || !c.done) && (
-        <Button type="submit" variant="secondary" disabled={!enough || !changed || sending}>
+        <Button type="submit" className="!min-h-11 !text-base" disabled={!enough || !changed || sending}>
           Guardar
         </Button>
       )}
