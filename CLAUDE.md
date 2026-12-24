@@ -291,7 +291,7 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
 - **Retos:**
   1. 📷 Un beso con la Alhambra iluminada detrás, en foto.
   2. ✍️ Escribir el nuevo nombre que le pondría al paseo (vale cualquier respuesta).
-- **Frase de Miguel:** «No hay vista en Granada que me guste más que la de tu cara cuando te sorprendo.»
+- **Frase de Miguel:** «Hay mil rincones en Granada, y contigo todos son mi favorito.»
 - **Puntos:** +10 🍅
 
 ### 4.4 Parada 4 · Cena en Mi México (fija)

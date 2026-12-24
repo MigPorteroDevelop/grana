@@ -226,7 +226,7 @@ insert into stops (
     { "id": "foto", "type": "photo", "label": "Un beso con la Alhambra iluminada detrás… y que quede en foto 😘" },
     { "id": "nombre", "type": "text", "label": "Escribe el nuevo nombre que le pondrías a este paseo ✍️" }
   ]$j$::jsonb, null,
-  $$No hay vista en Granada que me guste más que la de tu cara cuando te sorprendo.$$, null,
+  $$Hay mil rincones en Granada, y contigo todos son mi favorito.$$, null,
   $j$[
     { "text": "Esta noche cambiamos de país sin salir de Granada… ¿a cuál?" }
   ]$j$::jsonb,
