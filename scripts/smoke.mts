@@ -153,6 +153,7 @@ const nMex = await ord("mexico");
 assert.equal((await st.submitPre(nMex, "Japón")).text, "andale andaleeeee yiiihaaaa");
 assert.equal((await st.submitPre(nMex, "mejico")).text, "Mesa reservada en Mi México, calle Elvira · 21:00 🌮");
 await st.submitKeyword(nMex, "Tequila");
+await st.submitChallengeAnswer(nMex, "nuevo", "si");
 await fakePhoto("mexico", "foto");
 assert.equal((await st.claimReward(nMex)).link, "Mañana más sorpresas… 🌙");
 step("Mi México");
@@ -211,7 +212,7 @@ await admin.unlockNow("banuelo");
 const nBan = await ord("banuelo");
 await st.submitChallengeAnswer(nBan, "estrellas", "12");
 await fakePhoto("banuelo", "foto");
-assert.equal((await st.claimReward(nBan)).link, "Ahora toca subir… lo mejor del finde todavía no lo has visto.");
+assert.equal((await st.claimReward(nBan)).link, "Una última parada antes de despedirnos de Granada… 😊");
 
 assert.equal((await admin.activateNext()).stopId, "alhambra");
 const nAlh = await ord("alhambra");

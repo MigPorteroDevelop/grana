@@ -121,18 +121,38 @@ export function TripMap({
 
       if (!intro.current) {
         intro.current = true;
+        // El destino se recalcula en cada fotograma: las fotos de las polaroids cargan
+        // después y alargan el mapa, y si no se quedaría a mitad. El cofre, hasta el final.
+        const dest = () => {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          if (target === "chest") return Math.max(0, max);
+          const r = nodes.current.get(target)?.getBoundingClientRect();
+          if (!r) return 0;
+          return Math.max(0, Math.min(max, r.top + r.height / 2 + window.scrollY - window.innerHeight * 0.55));
+        };
         const to = Math.max(0, ps[at].y + b.top + window.scrollY - window.innerHeight * 0.55);
         if (to > 40) {
           const secs = Math.min(4, Math.max(1.5, to / 220));
           setDrawSecs(secs);
           window.scrollTo({ top: 0 });
-          const anim = animate(0, to, {
+          let took = false;
+          const anim = animate(0, 1, {
             duration: secs,
             ease: "easeInOut",
-            onUpdate: (y) => window.scrollTo({ top: y }),
+            onUpdate: (p) => window.scrollTo({ top: dest() * p }),
           });
+          // Si algo crece justo después de llegar (una foto que tarda), se recoloca.
+          const settle = new ResizeObserver(() => {
+            if (!took && anim.time >= secs) window.scrollTo({ top: dest(), behavior: "smooth" });
+          });
+          settle.observe(document.body);
+          setTimeout(() => settle.disconnect(), secs * 1000 + 4000);
           // Si ella toca o desliza, se para y manda ella.
-          const stop = () => anim.stop();
+          const stop = () => {
+            took = true;
+            anim.stop();
+            settle.disconnect();
+          };
           window.addEventListener("touchstart", stop, { once: true, passive: true });
           window.addEventListener("wheel", stop, { once: true, passive: true });
         }

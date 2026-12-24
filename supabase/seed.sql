@@ -232,7 +232,7 @@ insert into stops (
   ]$j$::jsonb,
   null, null),
 
-('mexico', 1, 4, 'viernes', 'Viernes', 4, 'fixed', 'Mi México', 'Cena en Mi México (21:00)', '🌮', 10, 0,
+('mexico', 1, 4, 'viernes', 'Viernes', 4, 'fixed', 'Mi México', 'Cena en Mi México (21:00)', '🌮', 10, 5,
   null, null,
   $j${
     "type": "question",
@@ -244,7 +244,12 @@ insert into stops (
   array['tequila'], null, null,
   null, $$Primera cena del finde. Brindemos por todo lo que nos queda por vivir.$$,
   $j$[
-    { "id": "foto", "type": "photo", "label": "Brindemos 🥂" }
+    { "id": "foto", "type": "photo", "label": "Brindemos 🥂" },
+    { "id": "nuevo", "type": "choice", "label": "Probemos algo que no hayamos probado nunca",
+      "options": [
+        { "value": "si", "label": "Sí" },
+        { "value": "no", "label": "No" }
+      ], "bonusValue": "si" }
   ]$j$::jsonb, null,
   $$Da igual el país, mi sitio favorito del mundo es la mesa en la que estés tú.$$, null,
   $j$[
@@ -380,7 +385,7 @@ Tu tomatito 🍅$$,
   ]$j$::jsonb, null,
   $$Ni todas las estrellas juntas me iluminan tanto como tu sonrisa$$, null,
   $j$[
-    { "text": "Ahora toca subir… lo mejor del finde todavía no lo has visto." }
+    { "text": "Una última parada antes de despedirnos de Granada… 😊" }
   ]$j$::jsonb,
   null, null),
 

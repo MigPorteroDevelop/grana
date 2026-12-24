@@ -71,10 +71,11 @@ En los textos largos que escribe ella (el deseo para 2027, lo que quiere hacer a
 | Bonus churros: gana ella a piedra, papel o tijera | +5 🍅 |
 | Bonus Carmen de los Mártires: el pavo real abre la cola | +5 🍅 |
 | Bonus tapeo: acierta la tapa a ciegas | +5 🍅 |
+| Bonus Mi México: prueban algo que no habían probado nunca («Sí») | +5 🍅 |
 | Regalo de Miguel desde el panel («Regalar +10 🍅») | +10 🍅 cada vez |
 
-- Máximo con todas las paradas activas y todos los bonus, sin contar regalos: 40 + 120 + 15 = **175 🍅**.
-- **Los vales no tienen precio fijo:** el total que haya reunido, sea el que sea, se reparte entre todos los vales **según lo que vale cada uno, no a partes iguales** (pesos: apapachos y juegos 1; masaje, peli y cena, desayuno 2; ruta en moto, cena hecha por mí, plan sorpresa 3; escapada y comodín 4). Sin decimales y sumando justo el total (los sueltos van a los de más peso). Así siempre puede canjearlos todos y acaba en 0 🍅. Con 175 🍅: 7, 14, 21 o 28 según el vale.
+- Máximo con todas las paradas activas y todos los bonus, sin contar regalos: 40 + 120 + 20 = **180 🍅**.
+- **Los vales no tienen precio fijo:** el total que haya reunido, sea el que sea, se reparte entre todos los vales **según lo que vale cada uno, no a partes iguales** (pesos: apapachos y juegos 1; masaje, peli y cena, desayuno 2; ruta en moto, cena hecha por mí, plan sorpresa 3; escapada y comodín 4). Sin decimales y sumando justo el total (los sueltos van a los de más peso). Así siempre puede canjearlos todos y acaba en 0 🍅. Con 180 🍅: entre 7 y 29 según el vale.
 - Si en la Fase 0 acierta el destino antes de tener todas las letras, se le suman igualmente los puntos de las letras que le faltaban (40 en total).
 - El contador total se ve siempre arriba a la derecha y sube con animación cada vez que gana puntos.
 - Los puntos se calculan y guardan **en el servidor**.
@@ -103,7 +104,7 @@ Tabla completa (se evalúa en el momento de completar la parada, según qué par
 | Tapeo | Siempre | «Ahora, lo que nos apetezca… te aviso cuando toque la siguiente 😉» |
 | Atardecer | Siempre | «Ahora toca ponerse guapos… aunque tú ya lo estás. Esta noche hay algo especial 🌙» |
 | Cena (cierre del sábado) | Siempre (el domingo siempre tiene sorpresa) | «Mañana todavía quedan sorpresas… 🌙» |
-| Bañuelo | Siempre | «Ahora toca subir… lo mejor del finde todavía no lo has visto.» |
+| Bañuelo | Siempre | «Una última parada antes de despedirnos de Granada… 😊» |
 | La Alhambra | Siempre | «Ya casi… queda lo último.» |
 
 Notas:
@@ -300,9 +301,11 @@ Cada vez que abra la web entre Reyes y el viernes, entra al mapa de progreso con
   - La palabra clave no aparece hasta que acierte la pregunta. Si llegan al restaurante sin que la haya acertado, Miguel la abre con «Desbloquear ahora».
 - **Palabra clave al llegar:** *Tequila*
 - **Pantalla:** «Primera cena del finde. Brindemos por todo lo que nos queda por vivir.»
-- **Reto:** 📷 Brindis con foto. Solo la foto, sin nada que escribir, para que en la cena no esté con el móvil.
+- **Retos** (sin nada que escribir, para que en la cena no esté con el móvil):
+  1. 📷 Brindis con foto: «Brindemos 🥂».
+  2. 🎮 «Probemos algo que no hayamos probado nunca», con dos botones, «Sí» y «No». Vale cualquiera de los dos para reclamar el premio; con «Sí», **+5 🍅 extra**; con «No», nada.
 - **Frase de Miguel:** «Da igual el país, mi sitio favorito del mundo es la mesa en la que estés tú.»
-- **Puntos:** +10 🍅
+- **Puntos:** +10 🍅 (+5 de bonus)
 - **Cierre del día:** según la tabla de la sección 2.4.
 
 ---
