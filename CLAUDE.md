@@ -171,7 +171,7 @@ Ella todavía no sabe nada del viaje. Funciona desde que escanea el QR, sin bloq
 - Con las 8 letras, tiene que **ordenarlas** arrastrándolas para formar *ALHAMBRA* (sección 3.3).
 - **Pista:** en las pruebas con respuesta, después de **3 fallos** aparece el botón «💡 Pista».
 - **Saltar un minijuego:** si pierde 3 veces Atrapa tomatitos o Simón dice, le sale el botón «Saltar este juego ⏭️» debajo del juego (no mientras juega ni una vez ganado), que le da la letra y sus 5 🍅 igual. (El Memory no se puede perder.)
-- Los minijuegos (Memory, Simón dice y Atrapa tomatitos) van en la 3, la 5 y la 6. Una vez superados todos, en cualquier momento puede pulsar «¿Ya lo sabes? Adivina el destino» (sección 3.4).
+- Los minijuegos (Memory, Simón dice y Atrapa tomatitos) van en la 3, la 5 y la 6. (El botón «¿Ya lo sabes? Adivina el destino» está quitado, sección 3.4.)
 
 **Las 8 pruebas:**
 
@@ -198,7 +198,9 @@ Ella todavía no sabe nada del viaje. Funciona desde que escanea el QR, sin bloq
 - **Si las coloca todas y el orden no es *ALHAMBRA*:** las fichas tiemblan y **se quedan donde estaban** (no se desordenan), para que pueda seguir moviéndolas. Puede quitar cualquier letra tocándola o sacándola de su casilla, y tiene los botones «⌫ Borrar» (la última) y «Borrar todo». Texto: «Casi… prueba otro orden 🤔»
 - **Si acierta:** las fichas se iluminan una a una, estalla el confeti y sale en dos partes: arriba, grande, «¡LA ALHAMBRA! 😍» y debajo «Prepárate, que este finde la vas a tener muy cerquita…» → revelación.
 
-### 3.4 Adivina el destino (tras superar los minijuegos)
+### 3.4 Adivina el destino (quitado)
+
+**Quitado por decisión de Miguel:** el botón «¿Ya lo sabes? Adivina el destino» no sale en la pantalla de las letras, y el servidor no deja adivinar. La única forma de llegar a la revelación es el anagrama. Lo de abajo queda como referencia, por si se recupera.
 
 - Botón secundario pequeño: «¿Ya lo sabes? Adivina el destino». No aparece hasta superar los minijuegos (pruebas 3, 5 y 6).
 - Respuestas válidas: *Alhambra*, *la Alhambra* o *Granada*.
@@ -498,7 +500,7 @@ Se abre al terminar la Alhambra, cuando Miguel pulsa «Abrir el cofre 🎁» en 
 | 0 | Prueba 7 | *reloj* / *un reloj* / *el reloj* | — |
 | 0 | Prueba 8 | cualquier texto | — |
 | 0 | Anagrama | *ALHAMBRA* | — |
-| 0 | Adivina el destino | *Alhambra* / *la Alhambra* / *Granada* | — |
+| 0 | Adivina el destino (quitado) | — | — |
 | 1 | Piso | — | *Nidito* |
 | 1 | Tetería | (adivinar, opcional) *tetería* | *Hierbabuena* |
 | 1 | Paseo de los Tristes | — | *Darro* |
@@ -566,7 +568,7 @@ Sale **solo la primera vez que abre la web cada día** (se guarda en localStorag
 1. **Cabecera:** «¿Adónde nos vamos?» en manuscrita roja, con una pegatina de avión de papel ✈️ en la esquina.
 2. **Las 8 casillas:** fila de 8 fichas tipo Scrabble con borde de madera. Las vacías llevan «?» y las conseguidas muestran su letra con un brillo. En pantallas estrechas, que quepan en una fila (fichas más pequeñas) o en dos filas de 4.
 3. **Las 8 pruebas:** tarjetas de papel en cuadrícula de 2 columnas, cada una con su icono y número (❓ pregunta, 🧩 acertijo, 🃏 memory, 🎵 Simón dice, 🧺 atrapa tomatitos, 💌 reto final). Estados: bloqueada (candado), abierta (la que toca) o superada (check verde y su letra).
-4. **Botón secundario** pequeño: «¿Ya lo sabes? Adivina el destino» (solo tras superar los minijuegos).
+4. ~~Botón secundario «¿Ya lo sabes? Adivina el destino»~~ quitado (sección 3.4).
 - **Al abrir una prueba:** tarjeta grande encima con la pregunta, el campo de respuesta y el botón «Comprobar».
   - Si falla: la tarjeta tiembla. A los 3 fallos aparece «💡 Pista».
   - Si acierta: la letra sale volando de la tarjeta hasta su casilla, el contador suma +5 🍅 y los tomatitos aplauden.

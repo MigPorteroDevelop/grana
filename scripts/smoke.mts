@@ -87,7 +87,8 @@ assert.ok(s.stage === "letters" && s.letters.challenges[4].skip === "Saltar este
 assert.equal((await p0.skipMinigame(5)).letter, "B");
 assert.equal((await p0.completeMinigame(6)).letter, "A");
 s = await buildPlayerState();
-assert.ok(s.stage === "letters" && s.letters.destinationButton);
+assert.ok(s.stage === "letters" && s.letters.destinationButton === null);
+await rejects(() => p0.guessDestination("Granada"), "not_allowed");
 await p0.submitLetterChallenge(7, "el reloj");
 await rejects(() => p0.submitAnagram(["A"]), "not_allowed");
 assert.equal((await p0.submitLetterChallenge(8, "porque sí")).correct, false);
@@ -99,13 +100,10 @@ assert.ok(!/granada|alhambra/.test(lower(s)), "fuga de Granada antes de la revel
 assert.equal(await totalTomatoes(), 40);
 step("8 pruebas, pista tras 3 fallos, sin fugas de Granada");
 
-// ── Adivina el destino (fallos) y anagrama ──
-assert.equal((await p0.guessDestination("Jaén")).text, "Jaén ya lo tenemos muy visto 😜");
-assert.equal((await p0.guessDestination("japon")).text, "Ojalá… pero ese lo dejamos para más adelante 😉");
-assert.equal((await p0.guessDestination("Sevilla")).text, "Frío, frío 🥶");
+// ── Anagrama (adivina el destino, quitado) ──
 assert.equal((await p0.submitAnagram("ALHAMBAR".split(""))).correct, false);
 assert.equal((await p0.submitAnagram("ALHAMBRA".split(""))).correct, true);
-step("adivina el destino (fallos) y anagrama");
+step("anagrama");
 
 // ── Revelación y maleta ──
 s = await buildPlayerState();

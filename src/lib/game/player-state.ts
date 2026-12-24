@@ -1,7 +1,7 @@
 import "server-only";
 import { chestState, QUESTION_ID, SEEN_ID } from "./closing";
 import { challengePhoto, collagePhotos, freePhotoOpen, signPaths } from "./photos";
-import { isMinigame, canGuessDestination, nextOpenChallenge } from "./phase0";
+import { isMinigame, nextOpenChallenge } from "./phase0";
 import { totalTomatoes } from "./points";
 import { playerChannel } from "./realtime";
 import { getAnswers, getContent, getGame, getPhase0, getPhotos, getStopStates, getStops, getVouchers } from "./repo";
@@ -105,7 +105,7 @@ export async function buildPlayerState() {
         catchGame: content.catch_game,
         simonGame: content.simon_game,
         // null hasta superar los minijuegos.
-        destinationButton: canGuessDestination(all, game.phase0_solved) ? content.destination.button : null,
+        destinationButton: null, // «Adivina el destino» quitado (decidido por Miguel)
         anagram: allSolved ? { ready: content.anagram.ready, tiles: all.map((c) => c.letter) } : null,
       },
     };
